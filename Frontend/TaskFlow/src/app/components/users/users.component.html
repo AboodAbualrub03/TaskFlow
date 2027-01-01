@@ -1,0 +1,699 @@
+<div class="users-page">
+
+    <div class="page-header">
+
+        <div>
+            <span class="eyebrow">TEAM MANAGEMENT</span>
+
+            <h1>Users</h1>
+
+            <p>Manage your workspace members and permissions.</p>
+        </div>
+
+        <button type="button"
+            class="primary-button"
+            [disabled]="isLoading() || isStatisticsLoading() || modalOpen()"
+            (click)="openCreateUser()">
+
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <path d="M12 5v14M5 12h14"/>
+
+            </svg>
+
+            Add user
+
+        </button>
+
+    </div>
+    <!-- User Statistics -->
+
+    @if (isStatisticsLoading()) {
+
+        <div class="statistics-state">
+            Loading user statistics...
+        </div>
+
+    } @else if (statisticsError()) {
+
+        <div class="statistics-state">
+
+            <span>{{ statisticsError() }}</span>
+
+            <button type="button"
+                class="secondary-button"
+                (click)="getStatistics()">
+
+                Retry
+
+            </button>
+
+        </div>
+
+    } @else if (statistics(); as stats) {
+
+        <div class="statistics-grid">
+
+            <!-- Total Users -->
+
+            <article class="statistics-card">
+
+                <div class="statistics-icon purple">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round">
+
+                        <circle cx="9" cy="7" r="4"/>
+
+                        <path d="M2 21v-3a5 5 0 0 1 5-5h4
+                            a5 5 0 0 1 5 5v3"/>
+
+                        <path d="M17 3a4 4 0 0 1 0 8
+                            M18 14a5 5 0 0 1 4 5v2"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="statistics-label">
+                    Total users
+                </span>
+
+                <strong class="statistics-value">
+                    {{ stats.totalUsers }}
+                </strong>
+
+                <span class="statistics-description">
+                    All workspace members
+                </span>
+
+            </article>
+
+            <!-- Active Users -->
+
+            <article class="statistics-card">
+
+                <div class="statistics-icon green">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <circle cx="9" cy="7" r="4"/>
+
+                        <path d="M2 21v-3a5 5 0 0 1 5-5h4
+                            a5 5 0 0 1 5 5v3"/>
+
+                        <path d="m16 11 2 2 4-4"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="statistics-label">
+                    Active users
+                </span>
+
+                <strong class="statistics-value">
+                    {{ stats.activeUsers }}
+                </strong>
+
+                <span class="statistics-description">
+                    Currently active accounts
+                </span>
+
+            </article>
+
+            <!-- Inactive Users -->
+
+            <article class="statistics-card">
+
+                <div class="statistics-icon red">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round">
+
+                        <circle cx="9" cy="7" r="4"/>
+
+                        <path d="M2 21v-3a5 5 0 0 1 5-5h4
+                            a5 5 0 0 1 5 5v3"/>
+
+                        <path d="m17 9 5 5m0-5-5 5"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="statistics-label">
+                    Inactive users
+                </span>
+
+                <strong class="statistics-value">
+                    {{ stats.inactiveUsers }}
+                </strong>
+
+                <span class="statistics-description">
+                    Disabled accounts
+                </span>
+
+            </article>
+
+            <!-- Administrators -->
+
+            <article class="statistics-card">
+
+                <div class="statistics-icon blue">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="M12 3 3 7v5c0 5 9 9 9 9
+                            s9-4 9-9V7Z"/>
+
+                        <path d="m8 12 3 3 5-6"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="statistics-label">
+                    Administrators
+                </span>
+
+                <strong class="statistics-value">
+                    {{ stats.totalAdmins }}
+                </strong>
+
+                <span class="statistics-description">
+                    Workspace administrators
+                </span>
+
+            </article>
+
+        </div>
+
+    }
+
+    <section class="users-panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h2>All users</h2>
+
+                <p>A list of members in your workspace.</p>
+            </div>
+
+            <span class="users-count">
+                {{ pagination()?.totalCount ?? 0 }} users
+            </span>
+
+        </div>
+
+        <!-- Search and Filters -->
+
+        <form class="filters" (ngSubmit)="search()">
+
+            <div class="search-input">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <circle cx="10.5" cy="10.5" r="6.5"/>
+                    <path d="m16 16 4 4"/>
+
+                </svg>
+
+                <input
+                    type="search"
+                    name="search"
+                    placeholder="Search name or email..."
+                    aria-label="Search users"
+                    maxlength="150"
+                    [(ngModel)]="searchObj.search"
+                    [disabled]="isLoading()">
+
+            </div>
+
+            <select
+                name="role"
+                aria-label="Filter by role"
+                [(ngModel)]="searchObj.role"
+                [disabled]="isLoading()">
+
+                <option [ngValue]="undefined">
+                    All roles
+                </option>
+
+                @for (role of roles; track role.value) {
+
+                    <option [ngValue]="role.value">
+                        {{ role.label }}
+                    </option>
+
+                }
+
+            </select>
+
+            <select
+                name="status"
+                aria-label="Filter by status"
+                [(ngModel)]="searchObj.isActive"
+                [disabled]="isLoading()">
+
+                <option [ngValue]="undefined">
+                    All statuses
+                </option>
+
+                @for (status of statuses; track status.value) {
+
+                    <option [ngValue]="status.value">
+                        {{ status.label }}
+                    </option>
+
+                }
+
+            </select>
+
+            <button type="submit"
+                class="primary-button"
+                [disabled]="isLoading()">
+
+                Search
+
+            </button>
+
+            <button type="button"
+                class="secondary-button"
+                [disabled]="isLoading()"
+                (click)="resetFilters()">
+
+                Reset
+
+            </button>
+
+        </form>
+
+        <!-- Loading State -->
+
+        @if (isLoading()) {
+
+            <div class="state-container">
+
+                <div class="spinner"></div>
+
+                <p>Loading users...</p>
+
+            </div>
+
+        } @else if (errorMessage()) {
+
+            <!-- Error State -->
+
+            <div class="state-container error-state">
+
+                <h3>Something went wrong</h3>
+
+                <p>{{ errorMessage() }}</p>
+
+                <button type="button"
+                    class="secondary-button"
+                    (click)="getUsers()">
+
+                    Try again
+
+                </button>
+
+            </div>
+
+        } @else {
+
+            <!-- Users Table -->
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                <button type="button"
+                                    class="sort-button"
+                                    (click)="sortBy('FirstName')">
+
+                                    User
+
+                                    <span>
+                                        {{ searchObj.sortBy === 'FirstName'
+                                            ? (searchObj.sortDescending ? '↓' : '↑')
+                                            : '↕' }}
+                                    </span>
+
+                                </button>
+                            </th>
+
+                            <th>
+                                <button type="button"
+                                    class="sort-button"
+                                    (click)="sortBy('Role')">
+
+                                    Role
+
+                                    <span>
+                                        {{ searchObj.sortBy === 'Role'
+                                            ? (searchObj.sortDescending ? '↓' : '↑')
+                                            : '↕' }}
+                                    </span>
+
+                                </button>
+                            </th>
+
+                            <th>
+                                <button type="button"
+                                    class="sort-button"
+                                    (click)="sortBy('IsActive')">
+
+                                    Status
+
+                                    <span>
+                                        {{ searchObj.sortBy === 'IsActive'
+                                            ? (searchObj.sortDescending ? '↓' : '↑')
+                                            : '↕' }}
+                                    </span>
+
+                                </button>
+                            </th>
+
+                            <th>
+                                <button type="button"
+                                    class="sort-button"
+                                    (click)="sortBy('CreatedAt')">
+
+                                    Joined date
+
+                                    <span>
+                                        {{ searchObj.sortBy === 'CreatedAt'
+                                            ? (searchObj.sortDescending ? '↓' : '↑')
+                                            : '↕' }}
+                                    </span>
+
+                                </button>
+                            </th>
+
+                            <th class="actions-heading">
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (user of users(); track user.id) {
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="user-cell">
+
+                                        <div class="avatar"
+                                            [attr.data-role]="user.role">
+
+                                            {{ getInitials(user) }}
+
+                                        </div>
+
+                                        <div class="user-info">
+
+                                            <strong>
+                                                {{ user.firstName }}
+                                                {{ user.lastName }}
+                                            </strong>
+
+                                            <span>{{ user.email }}</span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="role-badge"
+                                        [attr.data-role]="user.role">
+
+                                        {{ user.role }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="status-badge"
+                                        [class.active]="user.isActive"
+                                        [class.inactive]="!user.isActive">
+
+                                        <span class="status-dot"></span>
+
+                                        {{ user.isActive
+                                            ? 'Active'
+                                            : 'Inactive' }}
+
+                                    </span>
+
+                                </td>
+
+                                <td class="date-cell">
+
+                                    {{ user.createdAt | date:'MMM d, yyyy' }}
+
+                                </td>
+
+                                <td>
+
+                                    <div class="row-actions">
+
+                                        <button type="button"
+                                            class="icon-button"
+                                            aria-label="Edit user"
+                                            title="Edit user"
+                                            [disabled]="modalOpen()"
+                                            (click)="openEditUser(user)">
+
+                                            <svg viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.7">
+
+                                                <path d="m15 5 4 4M4 20l5-1
+                                                    L20 8a2.8 2.8 0 0 0-4-4
+                                                    L5 15Z"/>
+
+                                            </svg>
+
+                                        </button>
+
+                                        <app-user-actions
+                                            [user]="user"
+                                            [isOpen]="openedActionsUserId() === user.id"
+                                            [disabled]="isLoading() || isStatisticsLoading() || modalOpen()"
+                                            (toggleRequested)="toggleActions($event)"
+                                            (closed)="closeActions()"
+                                            (changeRoleRequested)="openChangeRole($event)"
+                                            (changeStatusRequested)="openChangeStatus($event)">
+                                        </app-user-actions>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        } @empty {
+
+                            <tr>
+
+                                <td colspan="5">
+
+                                    <div class="empty-state">
+
+                                        <div class="empty-icon">
+
+                                            <svg viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.5">
+
+                                                <circle cx="12" cy="8" r="4"/>
+                                                <path d="M4 21v-2a7 7 0 0 1
+                                                    7-7h2a7 7 0 0 1 7 7v2"/>
+
+                                            </svg>
+
+                                        </div>
+
+                                        <h3>No users found</h3>
+
+                                        <p>Try changing your search or filters.</p>
+
+                                        <button type="button"
+                                            class="secondary-button"
+                                            (click)="resetFilters()">
+
+                                            Clear filters
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+
+            @if (pagination(); as page) {
+
+                <div class="pagination">
+
+                    <div class="pagination-info">
+
+                        Showing {{ getFirstItem() }}–{{ getLastItem() }}
+                        of {{ page.totalCount }} users
+
+                    </div>
+
+                    <div class="pagination-controls">
+
+                        <div class="page-size">
+
+                            <label for="pageSize">Rows per page</label>
+
+                            <select
+                                id="pageSize"
+                                [ngModel]="searchObj.pageSize"
+                                (ngModelChange)="changePageSize($event)">
+
+                                @for (size of pageSizes; track size) {
+
+                                    <option [ngValue]="size">
+                                        {{ size }}
+                                    </option>
+
+                                }
+
+                            </select>
+
+                        </div>
+
+                        <button type="button"
+                            class="page-button"
+                            aria-label="Previous page"
+                            [disabled]="!page.hasPreviousPage"
+                            (click)="previousPage()">
+
+                            ‹
+
+                        </button>
+
+                        <span class="page-number">
+
+                            {{ page.totalPages === 0 ? 0 : page.pageNumber }}
+
+                            /
+
+                            {{ page.totalPages }}
+
+                        </span>
+
+                        <button type="button"
+                            class="page-button"
+                            aria-label="Next page"
+                            [disabled]="!page.hasNextPage"
+                            (click)="nextPage()">
+
+                            ›
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            }
+
+        }
+
+    </section>
+
+</div>
+
+@if (isCreateUserOpen()) {
+
+    <app-create-user
+        (closed)="closeCreateUser()"
+        (userCreated)="onUserCreated($event)">
+    </app-create-user>
+
+}
+
+@if (selectedUser(); as user) {
+
+    <app-edit-user
+        [user]="user"
+        (closed)="closeEditUser()"
+        (userUpdated)="onUserUpdated()">
+    </app-edit-user>
+
+}
+
+@if (roleUser(); as user) {
+    <app-change-role
+        [user]="user"
+        (closed)="closeChangeRole()"
+        (roleChanged)="onRoleChanged()">
+    </app-change-role>
+}
+
+
+@if (statusUser(); as user) {
+
+    <app-change-status
+        [user]="user"
+        (closed)="closeChangeStatus()"
+        (statusChanged)="onStatusChanged($event)">
+    </app-change-status>
+
+}

@@ -1,0 +1,50 @@
+# ASP.NET Core
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# IDE
+**/.idea/
+**/.vscode/
+
+# Sensitive configuration
+**/appsettings.json
+**/appsettings.*.json
+**/.env
+**/.env.*
+*.pfx
+*.pem
+*.key
+
+# Uploaded files
+**/PrivateStorage/
+**/Uploads/
+**/Storage/
+
+# Database files
+*.mdf
+*.ldf
+*.bak
+
+# Logs
+*.log
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+
+# Local API testing
+**/TaskFlow.Api.http

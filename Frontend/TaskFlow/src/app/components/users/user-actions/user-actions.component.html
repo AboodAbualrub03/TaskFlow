@@ -1,0 +1,120 @@
+<div class="actions-container">
+
+    <!-- More Actions Button -->
+
+    <button
+        type="button"
+        class="icon-button"
+        aria-label="More actions"
+        title="More actions"
+        [attr.aria-expanded]="isOpen()"
+        [attr.aria-controls]="isOpen()
+            ? 'user-actions-' + user().id
+            : null"
+        [class.selected]="isOpen()"
+        [disabled]="disabled()"
+        (click)="toggleMenu($event)">
+
+        <svg viewBox="0 0 24 24"
+            fill="currentColor">
+
+            <circle cx="5" cy="12" r="1.8"/>
+
+            <circle cx="12" cy="12" r="1.8"/>
+
+            <circle cx="19" cy="12" r="1.8"/>
+
+        </svg>
+
+    </button>
+
+    <!-- Dropdown -->
+
+    @if (isOpen()) {
+
+        <div class="actions-dropdown"
+            [id]="'user-actions-' + user().id"
+            [style.top.px]="menuPosition().top"
+            [style.left.px]="menuPosition().left">
+
+            <div class="dropdown-header">
+
+                MANAGE USER
+
+            </div>
+
+            <!-- Change Role -->
+
+            <button type="button"
+                class="dropdown-item"
+                [disabled]="disabled()"
+                (click)="changeRole()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M12 3 3 7v5c0 5 9 9 9 9
+                        s9-4 9-9V7Z"/>
+
+                    <path d="m8 12 3 3 5-6"/>
+
+                </svg>
+
+                <span>Change role</span>
+
+            </button>
+
+            <div class="dropdown-divider"></div>
+
+            <!-- Change Account Status -->
+
+            <button type="button"
+                class="dropdown-item"
+                [class.danger]="user().isActive"
+                [class.success]="!user().isActive"
+                [disabled]="disabled()"
+                (click)="changeStatus()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <circle cx="9" cy="7" r="4"/>
+
+                    <path d="M2 21v-3a5 5 0 0 1 5-5h4
+                        a5 5 0 0 1 5 5v3"/>
+
+                    @if (user().isActive) {
+
+                        <path d="m17 9 5 5m0-5-5 5"/>
+
+                    } @else {
+
+                        <path d="m16 11 2 2 4-4"/>
+
+                    }
+
+                </svg>
+
+                <span>
+
+                    {{ user().isActive
+                        ? 'Deactivate account'
+                        : 'Activate account' }}
+
+                </span>
+
+            </button>
+
+        </div>
+
+    }
+
+</div>

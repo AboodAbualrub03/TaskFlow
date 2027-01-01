@@ -1,0 +1,171 @@
+<div class="modal-backdrop" (click)="close()">
+
+    <section class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="changeStatusTitle"
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="close()">
+
+        <div class="modal-header">
+
+            <div class="header-icon"
+                [class.activate]="newStatus()"
+                [class.deactivate]="!newStatus()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <circle cx="9" cy="7" r="4"/>
+
+                    <path d="M2 21v-3a5 5 0 0 1 5-5h4
+                        a5 5 0 0 1 5 5v3"/>
+
+                    @if (newStatus()) {
+                        <path d="m16 11 2 2 4-4"/>
+                    } @else {
+                        <path d="m17 9 5 5m0-5-5 5"/>
+                    }
+
+                </svg>
+
+            </div>
+
+            <button type="button"
+                class="close-button"
+                aria-label="Close dialog"
+                [disabled]="isSaving()"
+                (click)="close()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="m6 6 12 12M18 6 6 18"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <h2 id="changeStatusTitle">
+                {{ modalTitle() }}
+            </h2>
+
+            <p class="description">
+                {{ modalDescription() }}
+            </p>
+
+            @if (errorMessage()) {
+
+                <div class="error-alert" role="alert">
+                    {{ errorMessage() }}
+                </div>
+
+            }
+
+            <div class="user-preview">
+
+                <div class="user-avatar"
+                    [attr.data-role]="user().role">
+
+                    {{ getInitials() }}
+
+                </div>
+
+                <div class="user-details">
+
+                    <strong>
+                        {{ user().firstName }}
+                        {{ user().lastName }}
+                    </strong>
+
+                    <span>{{ user().email }}</span>
+
+                </div>
+
+                <span class="status-badge"
+                    [class.active]="user().isActive"
+                    [class.inactive]="!user().isActive">
+
+                    <span class="status-dot"></span>
+
+                    {{ user().isActive ? 'Active' : 'Inactive' }}
+
+                </span>
+
+            </div>
+
+            @if (!newStatus()) {
+
+                <div class="warning-box">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 11v5M12 7h.01"/>
+
+                    </svg>
+
+                    <p>
+                        This action will not delete the user's
+                        data. You can reactivate their account
+                        at any time, subject to workspace rules.
+                    </p>
+
+                </div>
+
+            }
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button type="button"
+                class="secondary-button"
+                [disabled]="isSaving()"
+                (click)="close()">
+
+                Cancel
+
+            </button>
+
+            <button type="button"
+                class="confirm-button"
+                [class.activate]="newStatus()"
+                [class.deactivate]="!newStatus()"
+                [disabled]="isSaving()"
+                (click)="updateStatus()">
+
+                @if (isSaving()) {
+
+                    <span class="button-spinner"></span>
+
+                    Processing...
+
+                } @else {
+
+                    {{ buttonText() }}
+
+                }
+
+            </button>
+
+        </div>
+
+    </section>
+
+</div>

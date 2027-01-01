@@ -1,0 +1,39 @@
+:root {
+    --primary: #6155e8;
+    --primary-hover: #5145d5;
+
+    --background: #f8f7fd;
+    --surface: #ffffff;
+
+    --text-primary: #19192d;
+    --text-secondary: #858599;
+
+    --border-color: #e2e2eb;
+
+    --success: #39a56d;
+    --warning: #f59e0b;
+    --danger: #dc4444;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+
+    background: var(--background);
+    color: var(--text-primary);
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}

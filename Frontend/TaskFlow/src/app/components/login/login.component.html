@@ -1,0 +1,453 @@
+<div class="login-page">
+
+    <main class="login-panel">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.8"
+                    stroke-linejoin="round">
+
+                    <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
+                    <path d="m3 12 9 5 9-5"/>
+                    <path d="m3 16 9 5 9-5"/>
+
+                </svg>
+            </div>
+
+            <span>taskflow<span class="brand-dot">.</span></span>
+        </div>
+
+        <div class="form-container">
+
+            <div class="form-heading">
+                <span class="welcome-label">
+                    YOUR PRODUCTIVE SPACE
+                </span>
+
+                <h1>Sign in to TaskFlow</h1>
+
+                <p>
+                    Your work. Your team. One workspace.
+                </p>
+            </div>
+
+            <form [formGroup]="loginForm"
+                (ngSubmit)="login()" novalidate>
+
+                <div class="form-group">
+
+                    <label for="email">Work email</label>
+
+                    <div class="input-wrapper"
+                        [class.invalid]="
+                            loginForm.controls.email.touched &&
+                            loginForm.controls.email.invalid">
+
+                        <input
+                            id="email"
+                            type="email"
+                            formControlName="email"
+                            placeholder="you@company.com"
+                            autocomplete="email">
+
+                    </div>
+
+                    @if (loginForm.controls.email.touched &&
+                         loginForm.controls.email.invalid) {
+
+                        <small class="validation-error">
+                            Please enter a valid email address.
+                        </small>
+
+                    }
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="input-wrapper"
+                        [class.invalid]="
+                            loginForm.controls.password.touched &&
+                            loginForm.controls.password.invalid">
+
+                        <input
+                            id="password"
+                            [type]="showPassword ? 'text' : 'password'"
+                            formControlName="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password">
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            [attr.aria-label]="showPassword
+                                ? 'Hide password'
+                                : 'Show password'"
+                            (click)="togglePassword()">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round">
+
+                                <path d="M2 12s4-7 10-7
+                                    10 7 10 7-4 7-10 7
+                                    S2 12 2 12Z"/>
+
+                                <circle cx="12" cy="12" r="3"/>
+
+                                @if (showPassword) {
+                                    <path d="M3 3l18 18"/>
+                                }
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                    @if (loginForm.controls.password.touched &&
+                         loginForm.controls.password.invalid) {
+
+                        <small class="validation-error">
+                            Password is required.
+                        </small>
+
+                    }
+
+                </div>
+
+                @if (errorMessage) {
+
+                    <div class="error-message" role="alert">
+                        {{ errorMessage }}
+                    </div>
+
+                }
+
+                <button
+                    type="submit"
+                    class="login-button"
+                    [disabled]="isLoading">
+
+                    @if (isLoading) {
+
+                        <span class="spinner"></span>
+                        Signing in...
+
+                    } @else {
+
+                        Continue to workspace
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M5 12h14"/>
+                            <path d="m13 6 6 6-6 6"/>
+
+                        </svg>
+
+                    }
+
+                </button>
+
+            </form>
+
+            <div class="secure-access">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+
+                    <path d="M12 3 4 6v6c0 5 8 9 8 9
+                        s8-4 8-9V6l-8-3Z"/>
+
+                    <path d="m9 12 2 2 4-4"/>
+
+                </svg>
+
+                Secure access to your workspace
+
+            </div>
+
+        </div>
+
+        <footer class="login-footer">
+            © 2027 TaskFlow. All rights reserved.
+        </footer>
+
+    </main>
+
+    <!-- Visual Workspace -->
+
+    <aside class="visual-panel">
+
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
+
+        <div class="visual-label">
+            <span class="status-dot"></span>
+            BUILT FOR BETTER TEAMWORK
+        </div>
+
+        <div class="workspace-art" aria-hidden="true">
+
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+
+            <div class="sparkle sparkle-one">✦</div>
+            <div class="sparkle sparkle-two">✧</div>
+            <div class="sparkle sparkle-three">✦</div>
+
+            <!-- Main Workspace Preview -->
+
+            <div class="workspace-window">
+
+                <div class="mock-sidebar">
+
+                    <div class="mock-logo">T.</div>
+
+                    <div class="sidebar-line active"></div>
+                    <div class="sidebar-line"></div>
+                    <div class="sidebar-line"></div>
+                    <div class="sidebar-line"></div>
+                    <div class="sidebar-line short"></div>
+
+                </div>
+
+                <div class="mock-content">
+
+                    <div class="mock-header">
+
+                        <div>
+                            <span>WORKSPACE</span>
+                            <h3>Project board</h3>
+                        </div>
+
+                        <div class="mock-add">+</div>
+
+                    </div>
+
+                    <div class="mock-tabs">
+                        <span class="selected">Board</span>
+                        <span>List</span>
+                        <span>Timeline</span>
+                    </div>
+
+                    <div class="kanban-board">
+
+                        <!-- Todo -->
+
+                        <div class="kanban-column">
+
+                            <div class="column-title">
+                                <i class="dot gray"></i>
+                                To do
+                            </div>
+
+                            <div class="task-card">
+
+                                <span class="task-tag purple">
+                                    Design
+                                </span>
+
+                                <strong>UI research</strong>
+
+                                <div class="task-line"></div>
+                                <div class="task-line short"></div>
+
+                                <div class="mini-avatar lavender">
+                                    A
+                                </div>
+
+                            </div>
+
+                            <div class="task-card">
+
+                                <span class="task-tag orange">
+                                    Planning
+                                </span>
+
+                                <strong>Project scope</strong>
+
+                                <div class="task-line"></div>
+
+                                <div class="mini-avatar peach">
+                                    M
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- In Progress -->
+
+                        <div class="kanban-column">
+
+                            <div class="column-title">
+                                <i class="dot blue"></i>
+                                In progress
+                            </div>
+
+                            <div class="task-card">
+
+                                <span class="task-tag blue">
+                                    Development
+                                </span>
+
+                                <strong>Build dashboard</strong>
+
+                                <div class="task-line"></div>
+                                <div class="task-line short"></div>
+
+                                <div class="mini-avatar sky">
+                                    J
+                                </div>
+
+                            </div>
+
+                            <div class="task-card">
+
+                                <span class="task-tag purple">
+                                    Design
+                                </span>
+
+                                <strong>Design system</strong>
+
+                                <div class="task-line"></div>
+
+                                <div class="mini-avatar lavender">
+                                    S
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Completed -->
+
+                        <div class="kanban-column">
+
+                            <div class="column-title">
+                                <i class="dot green"></i>
+                                Completed
+                            </div>
+
+                            <div class="task-card">
+
+                                <span class="task-tag green">
+                                    Done
+                                </span>
+
+                                <strong>Project setup</strong>
+
+                                <div class="task-line"></div>
+                                <div class="task-line short"></div>
+
+                                <div class="mini-avatar mint">
+                                    K
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Floating Success Card -->
+
+            <div class="floating-card completed-card">
+
+                <div class="completed-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="m5 12 4 4L19 6"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+                    <strong>Task completed!</strong>
+                    <span>One step closer to your goal.</span>
+                </div>
+
+            </div>
+
+            <!-- Floating Team Card -->
+
+            <div class="floating-card team-card">
+
+                <strong>Better together</strong>
+
+                <div class="team-members">
+
+                    <div class="avatar lavender">A</div>
+                    <div class="avatar peach">M</div>
+                    <div class="avatar sky">J</div>
+                    <div class="avatar mint">S</div>
+                    <div class="avatar more">+3</div>
+
+                </div>
+
+                <span>One team. Shared goals.</span>
+
+            </div>
+
+            <!-- Floating Activity Card -->
+
+            <div class="floating-card activity-card">
+
+                <div class="activity-icon">↗</div>
+
+                <div>
+                    <strong>Stay on track</strong>
+                    <span>Organize your workflow</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="visual-heading">
+
+            <h2>
+                Bring your work
+                <span>together.</span>
+            </h2>
+
+            <p>
+                Plan projects, connect your team and turn
+                great ideas into completed tasks.
+            </p>
+
+            <div class="decorative-indicators" aria-hidden="true">
+                <span class="current"></span>
+                <span></span>
+                <span></span>
+            </div>
+
+        </div>
+
+    </aside>
+
+</div>

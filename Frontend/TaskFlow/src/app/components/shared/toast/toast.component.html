@@ -1,0 +1,98 @@
+<div class="toast-container">
+
+    @for (toast of toasts(); track toast.id) {
+
+        <div class="toast"
+            [attr.data-type]="toast.type"
+            [attr.role]="toast.type === 'error' ? 'alert' : 'status'">
+
+            <div class="toast-content">
+
+                <div class="toast-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        @switch (toast.type) {
+
+                            @case ('success') {
+
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="m8 12 3 3 5-6"/>
+
+                            }
+
+                            @case ('error') {
+
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="m9 9 6 6m0-6-6 6"/>
+
+                            }
+
+                            @case ('warning') {
+
+                                <path d="M12 3 2 21h20L12 3Z"/>
+                                <path d="M12 9v5M12 17h.01"/>
+
+                            }
+
+                            @case ('info') {
+
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 11v5M12 7h.01"/>
+
+                            }
+
+                        }
+
+                    </svg>
+
+                </div>
+
+                <div class="toast-details">
+
+                    <strong>{{ toast.title }}</strong>
+
+                    <p>{{ toast.message }}</p>
+
+                </div>
+
+                <button type="button"
+                    class="close-button"
+                    aria-label="Dismiss notification"
+                    (click)="removeToast(toast.id)">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8">
+
+                        <path d="m6 6 12 12M18 6 6 18"/>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+            @if (toast.duration > 0) {
+
+                <div class="progress-track">
+
+                    <div class="progress-bar"
+                        [style.animation-duration.ms]="toast.duration">
+                    </div>
+
+                </div>
+
+            }
+
+        </div>
+
+    }
+
+</div>
