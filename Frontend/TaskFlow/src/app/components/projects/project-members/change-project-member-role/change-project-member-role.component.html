@@ -1,0 +1,299 @@
+<div class="modal-backdrop"
+    (click)="close()">
+
+    <section class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="change-role-title"
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="close()">
+
+        <!-- Modal Header -->
+
+        <div class="modal-header">
+
+            <div class="header-icon">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7Z"/>
+                    <path d="m9 12 2 2 4-4"/>
+
+                </svg>
+
+            </div>
+
+            <div class="header-text">
+
+                <h2 id="change-role-title">
+                    Change project role
+                </h2>
+
+                <p>
+                    Update the member's responsibilities.
+                </p>
+
+            </div>
+
+            <button type="button"
+                class="close-button"
+                aria-label="Close modal"
+                [disabled]="isSubmitting()"
+                (click)="close()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="m6 6 12 12M18 6 6 18"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <!-- Modal Body -->
+
+        <div class="modal-body">
+
+            @if (errorMessage()) {
+
+                <div class="error-message"
+                    role="alert">
+
+                    {{ errorMessage() }}
+
+                </div>
+
+            }
+
+            <!-- Member Information -->
+
+            <div class="member-card">
+
+                <div class="avatar"
+                    [attr.data-role]="member().userRole">
+
+                    {{ getInitials() }}
+
+                </div>
+
+                <div class="member-details">
+
+                    <strong>
+                        {{ getFullName() }}
+                    </strong>
+
+                    <span>
+                        {{ member().email }}
+                    </span>
+
+                    <div class="member-role">
+
+                        System role:
+
+                        <span class="role-badge"
+                            [attr.data-role]="member().userRole">
+
+                            {{ member().userRole }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Current Project Role -->
+
+            <div class="form-group">
+
+                <label>Current project role</label>
+
+                <div class="current-role">
+
+                    <span class="project-role-badge"
+                        [class.manager]="member().projectRole === 'ProjectManager'">
+
+                        {{ getRoleLabel(member().projectRole) }}
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- New Project Role -->
+
+            <div class="form-group">
+
+                <label for="new-project-role">
+
+                    New project role
+                    <span class="required">*</span>
+
+                </label>
+
+                <select
+                    id="new-project-role"
+                    [ngModel]="selectedRole()"
+                    (ngModelChange)="onRoleChange($event)"
+                    [disabled]="isSubmitting() || !member().isActive">
+
+                    @for (role of roles; track role.value) {
+
+                        <option
+                            [ngValue]="role.value"
+                            [disabled]="!canSelectRole(role.value)">
+
+                            {{ role.label }}
+
+                        </option>
+
+                    }
+
+                </select>
+
+                <small class="helper-text">
+
+                    Select the new role for this project member.
+
+                </small>
+
+            </div>
+
+            <!-- Role Restrictions -->
+
+            @if (member().userRole === 'Employee') {
+
+                <div class="warning-box">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7">
+
+                        <path d="M12 3 2 21h20L12 3Z"/>
+                        <path d="M12 9v5M12 17h.01"/>
+
+                    </svg>
+
+                    <p>
+
+                        Employees cannot be assigned the
+                        Project Manager role.
+
+                    </p>
+
+                </div>
+
+            }
+
+            @if (isLastActiveProjectManager()) {
+
+                <div class="warning-box">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7">
+
+                        <path d="M12 3 2 21h20L12 3Z"/>
+                        <path d="M12 9v5M12 17h.01"/>
+
+                    </svg>
+
+                    <p>
+
+                        The last active Project Manager
+                        cannot be demoted.
+
+                    </p>
+
+                </div>
+
+            }
+
+            <!-- Information -->
+
+            <div class="info-box">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 11v6M12 7h.01"/>
+
+                </svg>
+
+                <p>
+
+                    Changing the project role does not
+                    affect the user's system role or
+                    memberships in other projects.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+
+        <div class="modal-footer">
+
+            <button type="button"
+                class="secondary-button"
+                [disabled]="isSubmitting()"
+                (click)="close()">
+
+                Cancel
+
+            </button>
+
+            <button type="button"
+                class="primary-button"
+                [disabled]="!canSubmit()"
+                (click)="updateRole()">
+
+                @if (isSubmitting()) {
+
+                    <div class="button-spinner"></div>
+
+                    Updating role...
+
+                } @else {
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7Z"/>
+                        <path d="m9 12 2 2 4-4"/>
+
+                    </svg>
+
+                    Update role
+
+                }
+
+            </button>
+
+        </div>
+
+    </section>
+
+</div>

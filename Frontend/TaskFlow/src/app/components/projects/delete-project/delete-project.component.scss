@@ -1,0 +1,373 @@
+:host {
+    display: block;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(25, 25, 45, .45);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(25, 25, 45, .18);
+    animation: modal-enter .2s ease-out;
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 24px 24px 0;
+}
+
+.delete-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: #fff0f0;
+    color: var(--danger);
+
+    svg {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+.close-button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    &:hover:not(:disabled) {
+        background: var(--background);
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 24px 24px;
+}
+
+.modal-description {
+    h2 {
+        margin: 0 0 8px;
+        font-size: 23px;
+        color: var(--text-primary);
+    }
+
+    p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.7;
+    }
+}
+
+.project-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+}
+
+.project-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #efedff;
+    color: var(--primary);
+    border-radius: 10px;
+
+    svg {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+.project-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+
+    strong {
+        color: var(--text-primary);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        font-size: 11px;
+        color: var(--text-secondary);
+    }
+}
+
+.status-badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f0f0f5;
+    color: #646477;
+
+    &[data-status="Planned"] {
+        background: #efedff;
+        color: var(--primary);
+    }
+
+    &[data-status="Active"] {
+        background: #e7f7ee;
+        color: #278b57;
+    }
+
+    &[data-status="OnHold"] {
+        background: #fff4dc;
+        color: #a76b08;
+    }
+
+    &[data-status="Completed"] {
+        background: #e8f2ff;
+        color: #287bd1;
+    }
+
+    &[data-status="Cancelled"] {
+        background: #fff0f0;
+        color: var(--danger);
+    }
+}
+
+.warning-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #ffd4d4;
+    border-radius: 10px;
+    background: #fff5f5;
+    color: #b83232;
+
+    svg {
+        width: 21px;
+        height: 21px;
+        flex-shrink: 0;
+    }
+
+    strong {
+        font-size: 13px;
+    }
+
+    p {
+        margin: 5px 0 0;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    label {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--text-primary);
+    }
+
+    input {
+        width: 100%;
+        padding: 12px 13px;
+        border: 1px solid var(--border-color);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text-primary);
+        font-size: 13px;
+        outline: none;
+
+        &:focus {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(220, 68, 68, .1);
+        }
+
+        &::placeholder {
+            color: var(--text-secondary);
+        }
+
+        &:disabled {
+            background: var(--background);
+            cursor: not-allowed;
+        }
+    }
+}
+
+.confirmation-project-name {
+    font-size: 13px;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.validation-error {
+    color: var(--danger);
+    font-size: 12px;
+}
+
+.error-alert {
+    padding: 12px 14px;
+    border: 1px solid #ffd4d4;
+    border-radius: 9px;
+    background: #fff0f0;
+    color: #b83232;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 20px 24px;
+    border-top: 1px solid var(--border-color);
+}
+
+.secondary-button,
+.danger-button {
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+}
+
+.secondary-button {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+
+    &:hover:not(:disabled) {
+        background: var(--background);
+    }
+}
+
+.danger-button {
+    background: var(--danger);
+    border: 1px solid var(--danger);
+    color: white;
+
+    svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    &:hover:not(:disabled) {
+        background: #c73333;
+        border-color: #c73333;
+    }
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, .4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 550px) {
+    .modal-backdrop {
+        padding: 12px;
+    }
+
+    .modal-header {
+        padding: 18px 18px 0;
+    }
+
+    .modal-body,
+    .modal-footer {
+        padding: 18px;
+    }
+
+    .project-preview {
+        flex-wrap: wrap;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal,
+    .spinner {
+        animation: none;
+    }
+}

@@ -1,0 +1,517 @@
+<div class="project-details-page">
+  <!-- Back Navigation -->
+
+  <a routerLink="/projects" class="back-link">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
+    </svg>
+
+    Back to projects
+  </a>
+
+  <!-- Loading State -->
+
+  @if (isLoading()) {
+    <div class="state-container">
+      <div class="spinner"></div>
+
+      <h3>Loading project</h3>
+
+      <p>Please wait while we load project details.</p>
+    </div>
+  } @else if (errorMessage()) {
+    <!-- Error State -->
+
+    <div class="state-container">
+      <div class="state-icon danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v6M12 16h.01" />
+        </svg>
+      </div>
+
+      <h3>Unable to load project</h3>
+
+      <p>{{ errorMessage() }}</p>
+
+      <div class="state-actions">
+        <a routerLink="/projects" class="secondary-button"> Back to projects </a>
+
+        @if (projectId() !== null) {
+          <button type="button" class="primary-button" (click)="getProject()">Try again</button>
+        }
+      </div>
+    </div>
+  } @else if (project(); as item) {
+    <!-- Page Heading -->
+
+    <div class="page-header">
+      <div>
+        <span class="eyebrow"> PROJECT DETAILS </span>
+
+        <h1>Project workspace</h1>
+
+        <p>View and manage your project information.</p>
+      </div>
+    </div>
+
+    <!-- Project Header -->
+
+    <section class="project-header-card">
+      <div class="project-heading">
+        <div class="project-icon">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          >
+            <path d="M3 7h7l2 2h9v11H3Z" />
+            <path d="M3 7V4h7l2 3h7v2" />
+          </svg>
+        </div>
+
+        <div class="project-title">
+          <span class="project-id"> PROJECT #{{ item.id }} </span>
+
+          <h2>{{ item.name }}</h2>
+
+          <p>
+            {{ item.description || 'No description provided.' }}
+          </p>
+        </div>
+
+        <div class="project-status">
+          <span class="status-badge" [attr.data-status]="item.status">
+            <span class="status-dot"></span>
+
+            {{ getStatusLabel(item.status) }}
+          </span>
+
+          @if (isOverdue(item)) {
+            <span class="overdue-badge"> Overdue </span>
+          }
+        </div>
+      </div>
+
+      <!-- Project Metadata -->
+
+      <div class="project-metadata">
+        <div class="metadata-item">
+          <div class="metadata-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+
+              <path d="M7 3v4M17 3v4M3 10h18" />
+            </svg>
+          </div>
+
+          <div>
+            <span>Start date</span>
+
+            <strong>
+              {{ item.startDate | date: 'MMM d, yyyy' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="metadata-item">
+          <div class="metadata-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </div>
+
+          <div>
+            <span>Due date</span>
+
+            <strong [class.danger-text]="isOverdue(item)">
+              {{ item.dueDate | date: 'MMM d, yyyy' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="metadata-item">
+          <div class="metadata-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+            </svg>
+          </div>
+
+          <div>
+            <span>Created by</span>
+
+            <strong>
+              {{ item.createdByUserName }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="metadata-item">
+          <div class="metadata-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+
+              <path d="M7 3v4M17 3v4M3 10h18" />
+
+              <path d="m8 15 3 3 5-5" />
+            </svg>
+          </div>
+
+          <div>
+            <span>Created date</span>
+
+            <strong>
+              {{ item.createdAt | date: 'MMM d, yyyy' }}
+            </strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Project Statistics -->
+
+    <div class="statistics-grid">
+      <!-- Project Members -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="9" cy="8" r="3" />
+            <path d="M3 20v-2a6 6 0 0 1 12 0v2" />
+            <path d="M16 5a3 3 0 0 1 0 6" />
+            <path d="M17 14a5 5 0 0 1 4 5v1" />
+          </svg>
+        </div>
+
+        <span>Project members</span>
+
+        <strong>
+          {{ isStatisticsLoading() ? '...' : (totalMembers() ?? '—') }}
+        </strong>
+
+        <small>Assigned project members</small>
+      </article>
+
+      <!-- Total Tasks -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+
+            <path d="M9 9h6M9 13h6M9 17h4" />
+          </svg>
+        </div>
+
+        <span>Total tasks</span>
+
+        <strong>
+          {{ isStatisticsLoading() ? '...' : (totalTasks() ?? '—') }}
+        </strong>
+
+        <small>All project tasks</small>
+      </article>
+
+      <!-- Completed Tasks -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="9" />
+
+            <path d="m8 12 3 3 5-6" />
+          </svg>
+        </div>
+
+        <span>Completed tasks</span>
+
+        <strong>
+          {{ isStatisticsLoading() ? '...' : (completedTasks() ?? '—') }}
+        </strong>
+
+        <small>Successfully completed</small>
+      </article>
+
+      <!-- Overdue Tasks -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="9" />
+
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
+
+        <span>Overdue tasks</span>
+
+        <strong>
+          {{ isStatisticsLoading() ? '...' : (overdueTasks() ?? '—') }}
+        </strong>
+
+        <small>Past their due date</small>
+      </article>
+    </div>
+
+    <!-- Statistics Error -->
+
+    @if (statisticsError() && !isStatisticsLoading()) {
+      <div class="statistics-error" role="alert">
+        <div>
+          <strong>Statistics unavailable</strong>
+
+          <p>{{ statisticsError() }}</p>
+        </div>
+
+        <button type="button" class="secondary-button" (click)="getStatistics()">Try again</button>
+      </div>
+    }
+
+    <!-- Project Tabs -->
+
+    <section class="workspace-panel">
+      <nav class="tabs" aria-label="Project workspace sections">
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="activeTab() === 'overview'"
+          [attr.aria-pressed]="activeTab() === 'overview'"
+          (click)="setActiveTab('overview')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+
+          Overview
+        </button>
+
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="activeTab() === 'members'"
+          [attr.aria-pressed]="activeTab() === 'members'"
+          (click)="setActiveTab('members')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="9" cy="8" r="3" />
+            <path d="M3 20v-2a6 6 0 0 1 12 0v2" />
+            <path d="M16 5a3 3 0 0 1 0 6" />
+            <path d="M17 14a5 5 0 0 1 4 5v1" />
+          </svg>
+
+          Members
+        </button>
+
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="activeTab() === 'tasks'"
+          [attr.aria-pressed]="activeTab() === 'tasks'"
+          (click)="setActiveTab('tasks')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="m3 6 2 2 4-4M12 6h9" />
+            <path d="m3 12 2 2 4-4M12 12h9" />
+            <path d="m3 18 2 2 4-4M12 18h9" />
+          </svg>
+
+          Tasks
+        </button>
+      </nav>
+
+      <div class="tab-content">
+        @switch (activeTab()) {
+          @case ('overview') {
+            <div class="section-heading">
+              <h2>Project overview</h2>
+
+              <p>General information about this project.</p>
+            </div>
+
+            <div class="overview-grid">
+              <!-- Description -->
+
+              <article class="overview-card">
+                <h3>About this project</h3>
+
+                <p class="project-description">
+                  {{ item.description || 'No description provided.' }}
+                </p>
+              </article>
+
+              <!-- Timeline -->
+
+              <article class="overview-card">
+                <h3>Project timeline</h3>
+
+                <div class="detail-row">
+                  <span>Start date</span>
+
+                  <strong>
+                    {{ item.startDate | date: 'MMM d, yyyy' }}
+                  </strong>
+                </div>
+
+                <div class="detail-row">
+                  <span>Due date</span>
+
+                  <strong>
+                    {{ item.dueDate | date: 'MMM d, yyyy' }}
+                  </strong>
+                </div>
+
+                <div class="detail-row">
+                  <span>Planned duration</span>
+
+                  <strong> {{ getDuration(item) }} days </strong>
+                </div>
+
+                <div class="detail-row">
+                  <span>Remaining days</span>
+
+                  <strong>
+                    @if (item.status === 'Completed' || item.status === 'Cancelled') {
+                      —
+                    } @else {
+                      {{ getRemainingDays(item) }} days
+                    }
+                  </strong>
+                </div>
+              </article>
+
+              <!-- Project Progress -->
+
+              <article class="overview-card">
+                <h3>Project progress</h3>
+
+                <div class="progress-header">
+                  <span>Task completion</span>
+
+                  <strong>
+                    @if (isStatisticsLoading()) {
+                      ...
+                    } @else if (completionRate() === null) {
+                      —
+                    } @else {
+                      {{ completionRate() }}%
+                    }
+                  </strong>
+                </div>
+
+                <div
+                  class="progress-track"
+                  role="progressbar"
+                  aria-label="Project task completion"
+                  [attr.aria-valuemin]="0"
+                  [attr.aria-valuemax]="100"
+                  [attr.aria-valuenow]="isStatisticsLoading() ? null : completionRate()"
+                >
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="isStatisticsLoading() ? 0 : (completionRate() ?? 0)"
+                  ></div>
+                </div>
+
+                <p class="muted-text">
+                  @if (isStatisticsLoading()) {
+                    Loading project progress...
+                  } @else if (completionRate() === null) {
+                    Project progress is currently unavailable.
+                  } @else if (totalTasks() === 0) {
+                    No tasks have been created for this project.
+                  } @else {
+                    {{ completedTasks() }} of {{ totalTasks() }} tasks completed.
+                  }
+                </p>
+              </article>
+
+              <!-- Project Information -->
+
+              <article class="overview-card">
+                <h3>Project information</h3>
+
+                <div class="detail-row">
+                  <span>Project ID</span>
+
+                  <strong>#{{ item.id }}</strong>
+                </div>
+
+                <div class="detail-row">
+                  <span>Status</span>
+
+                  <strong>
+                    {{ getStatusLabel(item.status) }}
+                  </strong>
+                </div>
+
+                <div class="detail-row">
+                  <span>Created by</span>
+
+                  <strong>
+                    {{ item.createdByUserName }}
+                  </strong>
+                </div>
+
+                <div class="detail-row">
+                  <span>Created date</span>
+
+                  <strong>
+                    {{ item.createdAt | date: 'MMM d, yyyy' }}
+                  </strong>
+                </div>
+              </article>
+            </div>
+          }
+
+          @case ('members') {
+            <app-project-members
+              [projectId]="item.id"
+              (membersCountChanged)="onMembersCountChanged($event)"
+            >
+            </app-project-members>
+          }
+
+          @case ('tasks') {
+            <div class="section-heading">
+              <h2>Project tasks</h2>
+
+              <p>Track and manage tasks for this project.</p>
+            </div>
+
+            <div class="placeholder-state">
+              <div class="state-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="5" y="4" width="14" height="17" rx="2" />
+
+                  <path d="M9 9h6M9 13h6M9 17h4" />
+                </svg>
+              </div>
+
+              <h3>Project tasks management</h3>
+
+              <p>Task management will be available after service integration.</p>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+</div>

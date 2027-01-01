@@ -1,0 +1,485 @@
+:host {
+    display: block;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(25, 25, 45, .45);
+    backdrop-filter: blur(3px);
+}
+
+.modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 520px;
+    max-height: 92vh;
+
+    overflow: hidden;
+
+    background: var(--surface);
+    border-radius: 18px;
+
+    box-shadow: 0 24px 70px rgba(25, 25, 45, .18);
+
+    animation: modal-enter .18s ease-out;
+}
+
+// ==============================
+// Modal Header
+// ==============================
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 24px;
+
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-icon {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+    background: #fff0f0;
+    color: var(--danger);
+
+    svg {
+        width: 25px;
+        height: 25px;
+    }
+}
+
+.header-text {
+    flex: 1;
+
+    h2 {
+        margin: 0 0 6px;
+
+        font-size: 19px;
+        color: var(--text-primary);
+    }
+
+    p {
+        margin: 0;
+
+        font-size: 13px;
+        line-height: 1.5;
+
+        color: var(--text-secondary);
+    }
+}
+
+.close-button {
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+    color: var(--text-secondary);
+
+    cursor: pointer;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    &:hover:not(:disabled) {
+        background: var(--background);
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+    padding: 24px;
+
+    overflow-y: auto;
+}
+
+// ==============================
+// Member Card
+// ==============================
+
+.member-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+
+    background: var(--background);
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #efedff;
+    color: var(--primary);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    &[data-role="Manager"] {
+        background: #e8f2ff;
+        color: #287bd1;
+    }
+
+    &[data-role="Employee"] {
+        background: #e7f7ee;
+        color: #278b57;
+    }
+}
+
+.member-details {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 6px;
+
+    strong {
+        color: var(--text-primary);
+        font-size: 14px;
+    }
+
+    > span {
+        color: var(--text-secondary);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+}
+
+.member-roles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 6px;
+}
+
+.role-badge,
+.project-role-badge {
+    padding: 4px 9px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.role-badge {
+    background: #efedff;
+    color: var(--primary);
+
+    &[data-role="Manager"] {
+        background: #e8f2ff;
+        color: #287bd1;
+    }
+
+    &[data-role="Employee"] {
+        background: #e7f7ee;
+        color: #278b57;
+    }
+}
+
+.project-role-badge {
+    background: #ededf2;
+    color: #646477;
+}
+
+// ==============================
+// Warning & Information
+// ==============================
+
+.warning-box,
+.info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 14px;
+
+    border-radius: 9px;
+
+    svg {
+        width: 20px;
+        height: 20px;
+
+        flex-shrink: 0;
+    }
+
+    p {
+        margin: 0;
+
+        font-size: 12px;
+        line-height: 1.7;
+    }
+}
+
+.warning-box {
+    background: #fff0f0;
+    color: #b93838;
+
+    border: 1px solid #ffd1d1;
+
+    strong {
+        display: block;
+
+        margin-bottom: 6px;
+
+        font-size: 13px;
+    }
+}
+
+.info-box {
+    background: #f3f1ff;
+    color: var(--primary);
+}
+
+.error-message {
+    padding: 12px;
+
+    border: 1px solid #ffd1d1;
+    border-radius: 9px;
+
+    background: #fff0f0;
+    color: var(--danger);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+// ==============================
+// Confirmation Form
+// ==============================
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    label {
+        font-size: 13px;
+        color: var(--text-primary);
+
+        line-height: 1.6;
+
+        strong {
+            font-weight: 700;
+        }
+    }
+
+    input {
+        width: 100%;
+        min-height: 44px;
+
+        padding: 10px 12px;
+
+        border: 1px solid var(--border-color);
+        border-radius: 9px;
+
+        background: var(--surface);
+        color: var(--text-primary);
+
+        font-size: 13px;
+
+        outline: none;
+
+        &::placeholder {
+            color: var(--text-secondary);
+        }
+
+        &:focus {
+            border-color: var(--danger);
+
+            box-shadow:
+                0 0 0 3px rgba(220, 68, 68, .08);
+        }
+
+        &:disabled {
+            background: var(--background);
+            cursor: not-allowed;
+        }
+    }
+}
+
+.helper-text {
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+// ==============================
+// Modal Footer
+// ==============================
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    padding: 18px 24px;
+
+    border-top: 1px solid var(--border-color);
+}
+
+.danger-button,
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 10px 18px;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+}
+
+.danger-button {
+    border: 1px solid var(--danger);
+
+    background: var(--danger);
+    color: white;
+
+    &:hover:not(:disabled) {
+        background: #c43535;
+        border-color: #c43535;
+    }
+}
+
+.secondary-button {
+    border: 1px solid var(--border-color);
+
+    background: var(--surface);
+    color: var(--text-primary);
+
+    &:hover:not(:disabled) {
+        background: var(--background);
+    }
+}
+
+.button-spinner {
+    width: 17px;
+    height: 17px;
+
+    border: 2px solid rgba(255, 255, 255, .4);
+    border-top-color: white;
+
+    border-radius: 50%;
+
+    animation: spin .7s linear infinite;
+}
+
+// ==============================
+// Animations
+// ==============================
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// ==============================
+// Responsive
+// ==============================
+
+@media (max-width: 600px) {
+
+    .modal-backdrop {
+        padding: 12px;
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 16px;
+    }
+
+    .modal-footer button {
+        flex: 1;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .modal,
+    .button-spinner {
+        animation: none;
+    }
+
+}

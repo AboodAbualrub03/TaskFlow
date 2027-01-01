@@ -82,10 +82,11 @@
 
             <!-- Projects -->
 
-            <button type="button"
+            <a routerLink="/projects"
+                routerLinkActive="active"
                 class="nav-link"
-                title="Projects — Coming soon"
-                disabled>
+                title="Projects"
+                (click)="closeMobileMenu()">
 
                 <svg viewBox="0 0 24 24"
                     fill="none"
@@ -101,7 +102,7 @@
 
                 <span class="nav-text">Projects</span>
 
-            </button>
+            </a>
 
             <!-- Tasks -->
 

@@ -1,0 +1,445 @@
+<div class="projects-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow"> PROJECT MANAGEMENT </span>
+
+      <h1>Projects</h1>
+
+      <p>Manage and track your workspace projects.</p>
+    </div>
+
+    @if (isAdmin) {
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="isLoading() || isStatisticsLoading() || modalOpen()"
+        (click)="openCreateProject()"
+      >
+        + New project
+      </button>
+    }
+  </div>
+
+  <!-- Project Statistics -->
+
+  @if (isStatisticsLoading()) {
+    <div class="state-container">Loading project statistics...</div>
+  } @else if (statisticsError()) {
+    <div class="state-container">
+      <p>{{ statisticsError() }}</p>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="modalOpen()"
+        (click)="getStatistics()"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (statistics(); as stats) {
+    <div class="statistics-grid">
+      <!-- Total Projects -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M3 7h7l2 2h9v11H3Z" />
+            <path d="M3 7V4h7l2 3h7v2" />
+          </svg>
+        </div>
+
+        <span>Total projects</span>
+
+        <strong>{{ stats.totalProjects }}</strong>
+
+        <small>Workspace projects</small>
+      </article>
+
+      <!-- Active Projects -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M2 12h5l3-7 4 14 3-7h5" />
+          </svg>
+        </div>
+
+        <span>Active projects</span>
+
+        <strong>{{ stats.activeProjects }}</strong>
+
+        <small>Currently in progress</small>
+      </article>
+
+      <!-- Completed Projects -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 3 3 5-6" />
+          </svg>
+        </div>
+
+        <span>Completed projects</span>
+
+        <strong>{{ stats.completedProjects }}</strong>
+
+        <small>Successfully completed</small>
+      </article>
+
+      <!-- Overdue Projects -->
+
+      <article class="statistics-card">
+        <div class="statistics-icon red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
+
+        <span>Overdue projects</span>
+
+        <strong>{{ stats.overdueProjects }}</strong>
+
+        <small>Past their due date</small>
+      </article>
+    </div>
+  }
+
+  <!-- Projects Panel -->
+
+  <section class="projects-panel">
+    <div class="panel-header">
+      <div>
+        <h2>All projects</h2>
+
+        <p>Explore your workspace projects.</p>
+      </div>
+
+      <span class="projects-count"> {{ pagination()?.totalCount ?? 0 }} projects </span>
+    </div>
+
+    <!-- Search & Filters -->
+
+    <form class="filters" (ngSubmit)="search()">
+      <div class="search-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 4 4" />
+        </svg>
+
+        <input
+          type="search"
+          name="search"
+          placeholder="Search projects..."
+          aria-label="Search projects"
+          maxlength="200"
+          [(ngModel)]="searchObj.search"
+          [disabled]="isLoading() || modalOpen()"
+        />
+      </div>
+
+      <!-- Status Filter -->
+
+      <select
+        name="status"
+        aria-label="Filter by status"
+        [(ngModel)]="searchObj.status"
+        [disabled]="isLoading() || modalOpen()"
+      >
+        <option [ngValue]="undefined">All statuses</option>
+
+        @for (status of statuses; track status.value) {
+          <option [ngValue]="status.value">
+            {{ status.label }}
+          </option>
+        }
+      </select>
+
+      <!-- Overdue Filter -->
+
+      <select
+        name="overdue"
+        aria-label="Filter overdue projects"
+        [(ngModel)]="searchObj.isOverdue"
+        [disabled]="isLoading() || modalOpen()"
+      >
+        <option [ngValue]="undefined">All deadlines</option>
+
+        <option [ngValue]="true">Overdue</option>
+
+        <option [ngValue]="false">Not overdue</option>
+      </select>
+
+      <!-- Sorting -->
+
+      <select
+        name="sortBy"
+        aria-label="Sort projects"
+        [(ngModel)]="searchObj.sortBy"
+        [disabled]="isLoading() || modalOpen()"
+        (ngModelChange)="search()"
+      >
+        @for (option of sortOptions; track option.value) {
+          <option [ngValue]="option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+
+      <button
+        type="button"
+        class="secondary-button sort-button"
+        aria-label="Toggle sort direction"
+        [disabled]="isLoading() || modalOpen()"
+        (click)="toggleSortDirection()"
+      >
+        {{ searchObj.sortDescending ? '↓' : '↑' }}
+      </button>
+
+      <button type="submit" class="primary-button" [disabled]="isLoading() || modalOpen()">
+        Search
+      </button>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isLoading() || modalOpen()"
+        (click)="resetFilters()"
+      >
+        Reset
+      </button>
+    </form>
+
+    <!-- Loading State -->
+
+    @if (isLoading()) {
+      <div class="state-container">
+        <div class="spinner"></div>
+
+        <p>Loading projects...</p>
+      </div>
+    } @else if (errorMessage()) {
+      <!-- Error State -->
+
+      <div class="state-container">
+        <h3>Something went wrong</h3>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="modalOpen()"
+          (click)="getProjects()"
+        >
+          Try again
+        </button>
+      </div>
+    } @else {
+      <!-- Project Cards -->
+
+      <div class="projects-grid">
+        @for (project of projects(); track project.id) {
+          <article class="project-card">
+            <!-- Card Header -->
+
+            <div class="card-top">
+              <div class="project-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M3 7h7l2 2h9v11H3Z" />
+                  <path d="M3 7V4h7l2 3h7v2" />
+                </svg>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span class="status-badge" [attr.data-status]="project.status">
+                  {{ getStatusLabel(project.status) }}
+                </span>
+
+                <!-- Project Actions -->
+
+                <app-project-actions
+                  [project]="project"
+                  [isOpen]="openedActionsProjectId() === project.id"
+                  [disabled]="isLoading() || isStatisticsLoading() || modalOpen()"
+                  [canEdit]="isAdmin"
+                  [canDelete]="isAdmin"
+                  (toggleRequested)="toggleActions($event)"
+                  (closed)="closeActions()"
+                  (editRequested)="openEditProject($event)"
+                  (deleteRequested)="openDeleteProject($event)"
+                >
+                </app-project-actions>
+              </div>
+            </div>
+
+            <!-- Project Information -->
+
+            <div class="project-content">
+              <h3>{{ project.name }}</h3>
+
+              <p>
+                {{ project.description || 'No description provided.' }}
+              </p>
+            </div>
+
+            <!-- Overdue Label -->
+
+            @if (isOverdue(project)) {
+              <span class="overdue-label"> Overdue </span>
+            }
+
+            <!-- Project Dates -->
+
+            <div class="project-dates">
+              <div>
+                <span>Start date</span>
+
+                <strong>
+                  {{ project.startDate | date: 'MMM d, yyyy' }}
+                </strong>
+              </div>
+
+              <div>
+                <span>Due date</span>
+
+                <strong [class.overdue-text]="isOverdue(project)">
+                  {{ project.dueDate | date: 'MMM d, yyyy' }}
+                </strong>
+              </div>
+            </div>
+
+            <!-- Project Footer -->
+
+            <div class="project-footer">
+              <div class="creator">
+                <span>Created by</span>
+
+                <strong>
+                  {{ project.createdByUserName }}
+                </strong>
+              </div>
+
+              <button
+                type="button"
+                class="view-button"
+                [routerLink]="['/projects', project.id]"
+                [disabled]="modalOpen()"
+              >
+                View project →
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <!-- Empty State -->
+
+          <div class="empty-state">
+            <h3>No projects found</h3>
+
+            <p>Try changing your search or filters.</p>
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="modalOpen()"
+              (click)="resetFilters()"
+            >
+              Clear filters
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Pagination -->
+
+      @if (pagination(); as page) {
+        <div class="pagination">
+          <span class="pagination-info">
+            Showing {{ getFirstItem() }}–{{ getLastItem() }} of {{ page.totalCount }} projects
+          </span>
+
+          <div class="pagination-controls">
+            <label for="projectPageSize"> Per page </label>
+
+            <select
+              id="projectPageSize"
+              [ngModel]="searchObj.pageSize"
+              [disabled]="isLoading() || modalOpen()"
+              (ngModelChange)="changePageSize($event)"
+            >
+              @for (size of pageSizes; track size) {
+                <option [ngValue]="size">
+                  {{ size }}
+                </option>
+              }
+            </select>
+
+            <!-- Previous Page -->
+
+            <button
+              type="button"
+              class="page-button"
+              aria-label="Previous page"
+              [disabled]="!page.hasPreviousPage || isLoading() || modalOpen()"
+              (click)="previousPage()"
+            >
+              ‹
+            </button>
+
+            <span class="page-number">
+              {{ page.totalPages === 0 ? 0 : page.pageNumber }}
+
+              /
+
+              {{ page.totalPages }}
+            </span>
+
+            <!-- Next Page -->
+
+            <button
+              type="button"
+              class="page-button"
+              aria-label="Next page"
+              [disabled]="!page.hasNextPage || isLoading() || modalOpen()"
+              (click)="nextPage()"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</div>
+
+<!-- Create Project Modal -->
+
+@if (isCreateProjectOpen()) {
+  <app-create-project (closed)="closeCreateProject()" (projectCreated)="onProjectCreated($event)">
+  </app-create-project>
+}
+
+<!-- Edit Project Modal -->
+
+@if (selectedProject(); as project) {
+  <app-edit-project
+    [project]="project"
+    (closed)="closeEditProject()"
+    (projectUpdated)="onProjectUpdated()"
+  >
+  </app-edit-project>
+}
+
+<!-- Delete Project Modal -->
+
+@if (selectedDeleteProject(); as project) {
+  <app-delete-project
+    [project]="project"
+    (closed)="closeDeleteProject()"
+    (projectDeleted)="onProjectDeleted($event)"
+  >
+  </app-delete-project>
+}

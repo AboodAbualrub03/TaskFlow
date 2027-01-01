@@ -1,0 +1,281 @@
+<div class="modal-backdrop"
+    (click)="close()">
+
+    <section class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="remove-member-title"
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="close()">
+
+        <!-- Modal Header -->
+
+        <div class="modal-header">
+
+            <div class="header-icon">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <circle cx="9" cy="8" r="4"/>
+
+                    <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
+
+                    <path d="M16 11h6"/>
+
+                </svg>
+
+            </div>
+
+            <div class="header-text">
+
+                <h2 id="remove-member-title">
+                    Remove project member
+                </h2>
+
+                <p>
+                    Remove a member from this project.
+                </p>
+
+            </div>
+
+            <button type="button"
+                class="close-button"
+                aria-label="Close modal"
+                [disabled]="isRemoving()"
+                (click)="close()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8">
+
+                    <path d="m6 6 12 12M18 6 6 18"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <!-- Modal Body -->
+
+        <div class="modal-body">
+
+            @if (errorMessage()) {
+
+                <div class="error-message"
+                    role="alert">
+
+                    {{ errorMessage() }}
+
+                </div>
+
+            }
+
+            <!-- Member Information -->
+
+            <div class="member-card">
+
+                <div class="avatar"
+                    [attr.data-role]="member().userRole">
+
+                    {{ getInitials() }}
+
+                </div>
+
+                <div class="member-details">
+
+                    <strong>
+                        {{ getFullName() }}
+                    </strong>
+
+                    <span>
+                        {{ member().email }}
+                    </span>
+
+                    <div class="member-roles">
+
+                        <span class="role-badge"
+                            [attr.data-role]="member().userRole">
+
+                            {{ member().userRole }}
+
+                        </span>
+
+                        <span class="project-role-badge">
+
+                            {{ getRoleLabel(member().projectRole) }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Warning -->
+
+            <div class="warning-box">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M12 3 2 21h20L12 3Z"/>
+
+                    <path d="M12 9v5M12 17h.01"/>
+
+                </svg>
+
+                <div>
+
+                    <strong>
+                        Are you sure?
+                    </strong>
+
+                    <p>
+
+                        This action removes the user's membership
+                        from the project. Their access through this
+                        membership will be revoked.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Last Project Manager Protection -->
+
+            @if (isLastActiveProjectManager()) {
+
+                <div class="error-message"
+                    role="alert">
+
+                    The last active Project Manager
+                    cannot be removed.
+
+                </div>
+
+            }
+
+            <!-- Confirmation Input -->
+
+            <div class="form-group">
+
+                <label for="confirmation-name">
+
+                    Type
+
+                    <strong>{{ getFullName() }}</strong>
+
+                    to confirm.
+
+                </label>
+
+                <input type="text"
+                    id="confirmation-name"
+                    autocomplete="off"
+                    placeholder="Enter member's full name"
+                    [ngModel]="confirmationName()"
+                    (ngModelChange)="onConfirmationChange($event)"
+                    [disabled]="
+                        isRemoving() ||
+                        isLastActiveProjectManager()
+                    ">
+
+                <small class="helper-text">
+
+                    The name must match exactly.
+
+                </small>
+
+            </div>
+
+            <!-- Information -->
+
+            <div class="info-box">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7">
+
+                    <circle cx="12" cy="12" r="9"/>
+
+                    <path d="M12 11v6M12 7h.01"/>
+
+                </svg>
+
+                <p>
+
+                    The user's account and memberships in
+                    other projects will not be deleted.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+
+        <div class="modal-footer">
+
+            <button type="button"
+                class="secondary-button"
+                [disabled]="isRemoving()"
+                (click)="close()">
+
+                Cancel
+
+            </button>
+
+            <button type="button"
+                class="danger-button"
+                [disabled]="!canRemove()"
+                (click)="removeMember()">
+
+                @if (isRemoving()) {
+
+                    <div class="button-spinner"></div>
+
+                    Removing member...
+
+                } @else {
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <circle cx="9" cy="8" r="4"/>
+
+                        <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
+
+                        <path d="M16 11h6"/>
+
+                    </svg>
+
+                    Remove member
+
+                }
+
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
