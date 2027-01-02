@@ -1,0 +1,754 @@
+:host {
+    display: block;
+}
+
+// ==============================
+// Modal Backdrop
+// ==============================
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(25, 25, 45, .45);
+    backdrop-filter: blur(3px);
+}
+
+// ==============================
+// Edit Task Modal
+// ==============================
+
+.edit-task-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100dvh - 48px);
+
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+
+    box-shadow: 0 20px 60px rgba(25, 25, 45, .18);
+
+    overflow: hidden;
+
+    animation: modalIn .2s ease;
+}
+
+// ==============================
+// Modal Header
+// ==============================
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 24px;
+
+    border-bottom: 1px solid var(--border-color);
+
+    flex-shrink: 0;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-width: 0;
+
+    h2 {
+        margin: 0 0 6px;
+
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    p {
+        margin: 0;
+
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+}
+
+.header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    background: #efedff;
+    color: var(--primary);
+    border-radius: 12px;
+
+    svg {
+        width: 23px;
+        height: 23px;
+    }
+}
+
+.close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+    flex-shrink: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    transition: background .2s, color .2s;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    &:hover:not(:disabled) {
+        background: #f4f3f9;
+        color: var(--text-primary);
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--primary);
+    }
+}
+
+// ==============================
+// Form & Modal Body
+// ==============================
+
+.edit-task-form {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+
+    flex: 1;
+    min-height: 0;
+
+    padding: 24px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+// ==============================
+// Task Summary
+// ==============================
+
+.task-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px;
+
+    background: #f8f7fc;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+
+.task-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    background: #efedff;
+    color: var(--primary);
+    border-radius: 10px;
+
+    svg {
+        width: 21px;
+        height: 21px;
+    }
+}
+
+.task-summary-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+
+    small {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .7px;
+        color: var(--primary);
+    }
+
+    strong {
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.5;
+        color: var(--text-primary);
+
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        font-size: 12px;
+        color: var(--text-secondary);
+
+        overflow-wrap: anywhere;
+    }
+}
+
+// ==============================
+// Form Groups
+// ==============================
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    min-width: 0;
+
+    label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    .optional {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--text-secondary);
+    }
+}
+
+// ==============================
+// Form Controls
+// ==============================
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px 14px;
+
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+
+    color: var(--text-primary);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color .2s,
+        box-shadow .2s,
+        background .2s;
+
+    &::placeholder {
+        color: var(--text-secondary);
+    }
+
+    &:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px #6155e814;
+    }
+
+    &:disabled {
+        background: #f7f6fa;
+        opacity: .7;
+        cursor: not-allowed;
+    }
+
+    &.invalid {
+        border-color: var(--danger);
+
+        &:focus {
+            box-shadow: 0 0 0 3px #dc444414;
+        }
+    }
+}
+
+.form-group input,
+.form-group select {
+    height: 44px;
+}
+
+.form-group textarea {
+    min-height: 110px;
+
+    line-height: 1.7;
+
+    resize: vertical;
+}
+
+.form-group select {
+    cursor: pointer;
+}
+
+// ==============================
+// Form Grid
+// ==============================
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+// ==============================
+// Field Helpers
+// ==============================
+
+.field-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.field-hint {
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.field-error {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--danger);
+}
+
+.character-count {
+    flex-shrink: 0;
+
+    font-size: 11px;
+    color: var(--text-secondary);
+
+    white-space: nowrap;
+}
+
+// ==============================
+// Clear Date Button
+// ==============================
+
+.clear-date-button {
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        text-decoration: underline;
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+    }
+}
+
+// ==============================
+// Information Alert
+// ==============================
+
+.information-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    background: #f5f3ff;
+    border: 1px solid #e5e0ff;
+    border-radius: 9px;
+
+    color: var(--primary);
+
+    svg {
+        width: 19px;
+        height: 19px;
+
+        flex-shrink: 0;
+    }
+
+    strong {
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    p {
+        margin: 5px 0 0;
+
+        font-size: 12px;
+        line-height: 1.7;
+        color: #7165c4;
+    }
+}
+
+// ==============================
+// Server Error
+// ==============================
+
+.error-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    background: #fff0f0;
+    border: 1px solid #ffd1d1;
+    border-radius: 9px;
+
+    color: var(--danger);
+
+    svg {
+        width: 20px;
+        height: 20px;
+
+        flex-shrink: 0;
+    }
+
+    strong {
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    p {
+        margin: 5px 0 0;
+
+        font-size: 12px;
+        line-height: 1.7;
+
+        overflow-wrap: anywhere;
+    }
+}
+
+// ==============================
+// No Changes Message
+// ==============================
+
+.no-changes-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 4px 0;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+    svg {
+        width: 17px;
+        height: 17px;
+
+        flex-shrink: 0;
+    }
+}
+
+// ==============================
+// Modal Footer
+// ==============================
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 18px 24px;
+
+    background: var(--surface);
+    border-top: 1px solid var(--border-color);
+
+    flex-shrink: 0;
+}
+
+.footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+// ==============================
+// Buttons
+// ==============================
+
+.primary-button,
+.secondary-button,
+.reset-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 40px;
+    padding: 10px 16px;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition:
+        background .2s,
+        border-color .2s,
+        color .2s;
+
+    svg {
+        width: 17px;
+        height: 17px;
+
+        flex-shrink: 0;
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+}
+
+.primary-button {
+    min-width: 135px;
+
+    background: var(--primary);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+        background: var(--primary-hover);
+    }
+}
+
+.secondary-button {
+    background: var(--surface);
+    border-color: var(--border-color);
+
+    color: var(--text-primary);
+
+    &:hover:not(:disabled) {
+        background: #f5f4fc;
+        border-color: var(--primary);
+    }
+}
+
+.reset-button {
+    padding-left: 0;
+    padding-right: 8px;
+
+    background: transparent;
+    color: var(--text-secondary);
+
+    &:hover:not(:disabled) {
+        color: var(--primary);
+    }
+}
+
+// ==============================
+// Loading Spinner
+// ==============================
+
+.button-spinner {
+    display: inline-block;
+
+    width: 16px;
+    height: 16px;
+
+    flex-shrink: 0;
+
+    border: 2px solid rgba(255, 255, 255, .4);
+    border-top-color: #fff;
+    border-radius: 50%;
+
+    animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// ==============================
+// Modal Animation
+// ==============================
+
+@keyframes modalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+// ==============================
+// Responsive Design
+// ==============================
+
+@media (max-width: 600px) {
+
+    .modal-backdrop {
+        padding: 12px;
+    }
+
+    .edit-task-modal {
+        max-height: calc(100dvh - 24px);
+        border-radius: 14px;
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 18px;
+    }
+
+    .header-content {
+        gap: 10px;
+
+        h2 {
+            font-size: 19px;
+        }
+
+        p {
+            font-size: 12px;
+        }
+    }
+
+    .header-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .modal-body {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .modal-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .footer-actions {
+        width: 100%;
+
+        .primary-button,
+        .secondary-button {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    .reset-button {
+        align-self: flex-start;
+    }
+}
+
+// ==============================
+// Reduced Motion
+// ==============================
+
+@media (prefers-reduced-motion: reduce) {
+
+    .edit-task-modal,
+    .button-spinner {
+        animation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}

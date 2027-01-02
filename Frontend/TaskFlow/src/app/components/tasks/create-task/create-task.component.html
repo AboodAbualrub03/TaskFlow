@@ -1,0 +1,571 @@
+<div class="modal-backdrop" (click)="close()">
+
+    <section
+        class="task-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-task-title"
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="close()">
+
+        <!-- Modal Header -->
+
+        <div class="modal-header">
+
+            <div class="header-content">
+
+                <div class="modal-icon">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <rect x="5" y="4" width="14" height="17" rx="2"/>
+                        <path d="M9 4V2h6v2"/>
+                        <path d="M12 9v6M9 12h6"/>
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2 id="create-task-title">
+                        Create new task
+                    </h2>
+
+                    <p>Add a new task to your workspace.</p>
+
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                class="close-button"
+                aria-label="Close modal"
+                [disabled]="isSubmitting()"
+                (click)="close()">
+
+                <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round">
+
+                    <path d="m6 6 12 12M18 6 6 18"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <!-- Create Task Form -->
+
+        <form
+            class="task-form"
+            (ngSubmit)="createTask()"
+            novalidate>
+
+            <div class="modal-body">
+
+                <!-- Server Error -->
+
+                @if (errorMessage()) {
+
+                    <div class="error-alert" role="alert">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7">
+
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 7v6M12 16h.01"/>
+
+                        </svg>
+
+                        <span>{{ errorMessage() }}</span>
+
+                    </div>
+
+                }
+
+                <!-- Task Title -->
+
+                <div class="form-group">
+
+                    <label for="task-title">
+
+                        Task title
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <input
+                        id="task-title"
+                        name="title"
+                        type="text"
+                        placeholder="Enter task title"
+                        maxlength="200"
+                        required
+                        [ngModel]="title()"
+                        (ngModelChange)="title.set($event)"
+                        [disabled]="isSubmitting()"
+                        [class.invalid]="submitted() && titleError()"
+                        [attr.aria-invalid]="submitted() && !!titleError()"/>
+
+                    <div class="field-footer">
+
+                        @if (submitted() && titleError()) {
+
+                            <span class="field-error">
+                                {{ titleError() }}
+                            </span>
+
+                        } @else {
+
+                            <span class="field-hint">
+                                Enter a clear and descriptive title.
+                            </span>
+
+                        }
+
+                        <span class="character-count">
+                            {{ title().length }}/200
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Description -->
+
+                <div class="form-group">
+
+                    <label for="task-description">
+
+                        Description
+
+                        <span class="optional">
+                            Optional
+                        </span>
+
+                    </label>
+
+                    <textarea
+                        id="task-description"
+                        name="description"
+                        rows="4"
+                        maxlength="2000"
+                        placeholder="Describe the task..."
+                        [ngModel]="description()"
+                        (ngModelChange)="description.set($event)"
+                        [disabled]="isSubmitting()"
+                        [class.invalid]="submitted() && descriptionError()">
+                    </textarea>
+
+                    <div class="field-footer">
+
+                        @if (submitted() && descriptionError()) {
+
+                            <span class="field-error">
+                                {{ descriptionError() }}
+                            </span>
+
+                        } @else {
+
+                            <span class="field-hint">
+                                Provide additional task details.
+                            </span>
+
+                        }
+
+                        <span class="character-count">
+                            {{ description().length }}/2000
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Project Selection -->
+
+                <div class="form-group">
+
+                    <label for="task-project">
+
+                        Project
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <select
+                        id="task-project"
+                        name="projectId"
+                        required
+                        [ngModel]="selectedProjectId()"
+                        (ngModelChange)="onProjectChange($event)"
+                        [disabled]="
+                            isProjectsLoading() ||
+                            isSubmitting() ||
+                            isProjectLocked() ||
+                            !!projectsError()
+                        "
+                        [class.invalid]="submitted() && projectError()">
+
+                        <option [ngValue]="null">
+
+                            @if (isProjectsLoading()) {
+
+                                Loading projects...
+
+                            } @else {
+
+                                Select a project
+
+                            }
+
+                        </option>
+
+                        @for (project of projects(); track project.id) {
+
+                            <option [ngValue]="project.id">
+
+                                {{ project.name }}
+
+                            </option>
+
+                        }
+
+                    </select>
+
+                    @if (projectsError()) {
+
+                        <div class="field-error-row">
+
+                            <span class="field-error">
+                                {{ projectsError() }}
+                            </span>
+
+                            <button
+                                type="button"
+                                class="retry-button"
+                                [disabled]="isProjectsLoading() || isSubmitting()"
+                                (click)="getProjects()">
+
+                                Retry
+
+                            </button>
+
+                        </div>
+
+                    } @else if (submitted() && projectError()) {
+
+                        <span class="field-error">
+                            {{ projectError() }}
+                        </span>
+
+                    } @else if (!isProjectsLoading() && projects().length === 0) {
+
+                        <span class="field-hint">
+                            No available projects found.
+                        </span>
+
+                    } @else if (isProjectLocked()) {
+
+                        <span class="field-hint">
+                            This task will belong to the current project.
+                        </span>
+
+                    } @else {
+
+                        <span class="field-hint">
+                            Select the project this task belongs to.
+                        </span>
+
+                    }
+
+                </div>
+
+                <!-- Assigned Member -->
+
+                <div class="form-group">
+
+                    <label for="task-assignment">
+
+                        Assigned to
+
+                        <span class="optional">
+                            Optional
+                        </span>
+
+                    </label>
+
+                    <select
+                        id="task-assignment"
+                        name="assignedToUserId"
+                        [ngModel]="assignedToUserId()"
+                        (ngModelChange)="assignedToUserId.set($event)"
+                        [disabled]="
+                            !selectedProjectId() ||
+                            isProjectsLoading() ||
+                            isMembersLoading() ||
+                            isSubmitting() ||
+                            !!membersError()
+                        "
+                        [class.invalid]="submitted() && assignmentError()">
+
+                        <option [ngValue]="null">
+
+                            @if (isMembersLoading()) {
+
+                                Loading project members...
+
+                            } @else {
+
+                                Unassigned
+
+                            }
+
+                        </option>
+
+                        @for (member of activeMembers(); track member.userId) {
+
+                            <option [ngValue]="member.userId">
+
+                                {{ getFullName(member) }}
+                                — {{ member.userRole }}
+
+                            </option>
+
+                        }
+
+                    </select>
+
+                    @if (membersError()) {
+
+                        <div class="field-error-row">
+
+                            <span class="field-error">
+                                {{ membersError() }}
+                            </span>
+
+                            <button
+                                type="button"
+                                class="retry-button"
+                                [disabled]="isMembersLoading() || isSubmitting()"
+                                (click)="reloadMembers()">
+
+                                Retry
+
+                            </button>
+
+                        </div>
+
+                    } @else if (submitted() && assignmentError()) {
+
+                        <span class="field-error">
+                            {{ assignmentError() }}
+                        </span>
+
+                    } @else if (!selectedProjectId()) {
+
+                        <span class="field-hint">
+                            Select a project first.
+                        </span>
+
+                    } @else if (isMembersLoading()) {
+
+                        <span class="field-hint">
+                            Loading available project members...
+                        </span>
+
+                    } @else if (activeMembers().length === 0) {
+
+                        <span class="field-hint">
+                            No active members available. You can leave the task unassigned.
+                        </span>
+
+                    } @else {
+
+                        <span class="field-hint">
+                            Only active members of the selected project are available.
+                        </span>
+
+                    }
+
+                </div>
+
+                <!-- Priority & Due Date -->
+
+                <div class="form-row">
+
+                    <!-- Priority -->
+
+                    <div class="form-group">
+
+                        <label for="task-priority">
+
+                            Priority
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <select
+                            id="task-priority"
+                            name="priority"
+                            required
+                            [ngModel]="priority()"
+                            (ngModelChange)="priority.set($event)"
+                            [disabled]="isSubmitting()"
+                            [class.invalid]="submitted() && priorityError()">
+
+                            @for (item of priorities; track item.value) {
+
+                                <option [ngValue]="item.value">
+
+                                    {{ item.label }}
+
+                                </option>
+
+                            }
+
+                        </select>
+
+                        @if (submitted() && priorityError()) {
+
+                            <span class="field-error">
+                                {{ priorityError() }}
+                            </span>
+
+                        }
+
+                    </div>
+
+                    <!-- Due Date -->
+
+                    <div class="form-group">
+
+                        <label for="task-due-date">
+
+                            Due date
+
+                            <span class="optional">
+                                Optional
+                            </span>
+
+                        </label>
+
+                        <input
+                            id="task-due-date"
+                            name="dueDate"
+                            type="datetime-local"
+                            [ngModel]="dueDate()"
+                            (ngModelChange)="dueDate.set($event)"
+                            [disabled]="isSubmitting()"
+                            [class.invalid]="submitted() && dueDateError()"/>
+
+                        @if (submitted() && dueDateError()) {
+
+                            <span class="field-error">
+                                {{ dueDateError() }}
+                            </span>
+
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- Default Status Information -->
+
+                <div class="information-box">
+
+                    <svg viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 11v5M12 8h.01"/>
+
+                    </svg>
+
+                    <div>
+
+                        <strong>Default task status</strong>
+
+                        <p>
+                            New tasks will start with
+                            <span class="default-status">To Do</span>
+                            status.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="secondary-button"
+                    [disabled]="isSubmitting()"
+                    (click)="close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                    [disabled]="
+                        isSubmitting() ||
+                        isProjectsLoading() ||
+                        isMembersLoading() ||
+                        !!projectsError() ||
+                        !!membersError()
+                    ">
+
+                    @if (isSubmitting()) {
+
+                        <span class="button-spinner"></span>
+
+                        Creating task...
+
+                    } @else {
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round">
+
+                            <path d="M12 5v14M5 12h14"/>
+
+                        </svg>
+
+                        Create task
+
+                    }
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>

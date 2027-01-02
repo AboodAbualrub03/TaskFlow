@@ -1,0 +1,228 @@
+
+@if (hasAvailableActions()) {
+
+    <div class="task-actions">
+
+        <!-- Actions Toggle Button -->
+
+        <button
+            type="button"
+            class="actions-button"
+            [class.active]="isOpen()"
+            [disabled]="disabled()"
+            [attr.aria-expanded]="isOpen()"
+            [attr.aria-label]="'Actions for ' + task().title"
+            title="Task actions"
+            (click)="toggleActions($event)">
+
+            <svg viewBox="0 0 24 24"
+                fill="currentColor">
+
+                <circle cx="5" cy="12" r="1.8"/>
+                <circle cx="12" cy="12" r="1.8"/>
+                <circle cx="19" cy="12" r="1.8"/>
+
+            </svg>
+
+        </button>
+
+        <!-- Actions Dropdown -->
+
+        @if (isOpen() && !disabled()) {
+
+            <div class="actions-dropdown">
+
+                <!-- Dropdown Header -->
+
+                <div class="dropdown-header">
+
+                    <span>Task actions</span>
+
+                    <small>TASK #{{ task().id }}</small>
+
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <!-- View Details -->
+
+                @if (canView()) {
+
+                    <button
+                        type="button"
+                        class="dropdown-item"
+                        (click)="viewTask($event)">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                        <span>View details</span>
+
+                    </button>
+
+                }
+
+                <!-- Management Actions -->
+
+                @if (hasManagementActions()) {
+
+                    <!-- Edit Task -->
+
+                    @if (canEdit()) {
+
+                        <button
+                            type="button"
+                            class="dropdown-item"
+                            (click)="editTask($event)">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path d="m16 4 4 4"/>
+
+                                <path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1z"/>
+
+                            </svg>
+
+                            <span>Edit task</span>
+
+                        </button>
+
+                    }
+
+                    <!-- Assign / Reassign Task -->
+
+                    @if (canAssign()) {
+
+                        <button
+                            type="button"
+                            class="dropdown-item"
+                            (click)="assignTask($event)">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <circle cx="9" cy="7" r="4"/>
+
+                                <path d="M2 21v-2a7 7 0 0 1 14 0v2"/>
+
+                                <path d="M19 8v6M16 11h6"/>
+
+                            </svg>
+
+                            <span>
+
+                                {{
+                                    task().assignedToUserId !== null
+                                        ? 'Reassign task'
+                                        : 'Assign task'
+                                }}
+
+                            </span>
+
+                        </button>
+
+                    }
+
+                    <!-- Update Task Status -->
+
+                    @if (canUpdateStatus()) {
+
+                        <button
+                            type="button"
+                            class="dropdown-item"
+                            (click)="updateStatus($event)">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path d="M20 7v5h-5"/>
+
+                                <path d="M4 17v-5h5"/>
+
+                                <path d="M6 8a7 7 0 0 1 12-2l2 6"/>
+
+                                <path d="M18 16a7 7 0 0 1-12 2l-2-6"/>
+
+                            </svg>
+
+                            <span>Update status</span>
+
+                        </button>
+
+                    }
+
+                    <!-- Delete Task -->
+
+                    @if (canDelete()) {
+
+                        @if (
+                            canView() ||
+                            canEdit() ||
+                            canAssign() ||
+                            canUpdateStatus()
+                        ) {
+
+                            <div class="dropdown-divider"></div>
+
+                        }
+
+                        <button
+                            type="button"
+                            class="dropdown-item danger"
+                            (click)="deleteTask($event)">
+
+                            <svg viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path d="M3 6h18"/>
+
+                                <path d="M8 6V3h8v3"/>
+
+                                <path d="M5 6l1 15h12l1-15"/>
+
+                                <path d="M10 10v7M14 10v7"/>
+
+                            </svg>
+
+                            <span>Delete task</span>
+
+                        </button>
+
+                    }
+
+                }
+
+            </div>
+
+        }
+
+    </div>
+
+}

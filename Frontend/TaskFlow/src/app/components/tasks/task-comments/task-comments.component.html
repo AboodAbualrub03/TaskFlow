@@ -1,0 +1,751 @@
+
+<section class="task-comments">
+
+  <!-- ========================= -->
+  <!-- COMMENTS HEADER -->
+  <!-- ========================= -->
+
+  <div class="comments-header">
+
+    <div class="comments-heading">
+
+      <div class="comments-title">
+
+        <h2>Comments</h2>
+
+        <span class="comments-count">
+          {{ totalComments() }}
+        </span>
+
+      </div>
+
+      <p>
+        Discuss task progress and share updates
+        with your team.
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button"
+      [disabled]="
+        isLoading() ||
+        isBusy() ||
+        editingCommentId() !== null ||
+        selectedDeleteComment() !== null
+      "
+      (click)="refreshComments()"
+    >
+
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 7v5h-5"/>
+        <path d="M4 17v-5h5"/>
+        <path d="M6.1 7a7 7 0 0 1 11.5-1.4L20 12"/>
+        <path d="M4 12l2.4 6.4A7 7 0 0 0 17.9 17"/>
+      </svg>
+
+      Refresh
+
+    </button>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- LOADING STATE -->
+  <!-- ========================= -->
+
+  @if (isLoading()) {
+
+    <div
+      class="comments-loading"
+      role="status"
+    >
+
+      <span class="loading-spinner"></span>
+
+      <h3>Loading comments</h3>
+
+      <p>Please wait while we load the comments.</p>
+
+    </div>
+
+  }
+
+
+  <!-- ========================= -->
+  <!-- ERROR STATE -->
+  <!-- ========================= -->
+
+  @else if (errorMessage()) {
+
+    <div
+      class="comments-error"
+      role="alert"
+    >
+
+      <div class="state-icon error-icon">
+
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v4"/>
+          <path d="M12 16h.01"/>
+        </svg>
+
+      </div>
+
+      <h3>Unable to load comments</h3>
+
+      <p>{{ errorMessage() }}</p>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isBusy()"
+        (click)="refreshComments()"
+      >
+        Try again
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- ========================= -->
+  <!-- COMMENTS CONTENT -->
+  <!-- ========================= -->
+
+  @else {
+
+    <!-- CREATE COMMENT -->
+
+    @if (currentUser; as user) {
+
+      <form
+        class="comment-composer"
+        (ngSubmit)="createComment()"
+      >
+
+        <div class="composer-header">
+
+          <div class="comment-avatar current-user-avatar">
+
+            {{
+              getInitials(
+                user.firstName + ' ' + user.lastName
+              )
+            }}
+
+          </div>
+
+          <div class="composer-user">
+
+            <strong>
+              {{ user.firstName }} {{ user.lastName }}
+            </strong>
+
+            <span>
+              Share an update with your team
+            </span>
+
+          </div>
+
+        </div>
+
+        <label
+          class="comment-label"
+          for="new-comment"
+        >
+          Write a comment
+        </label>
+
+        <textarea
+          id="new-comment"
+          name="newComment"
+          class="comment-textarea"
+          placeholder="Write a comment..."
+          rows="4"
+          [maxlength]="maxCommentLength"
+          [ngModel]="newComment()"
+          (ngModelChange)="updateNewComment($event)"
+          [disabled]="
+            isBusy() ||
+            editingCommentId() !== null ||
+            selectedDeleteComment() !== null
+          "
+          aria-describedby="new-comment-counter"
+        ></textarea>
+
+        @if (createError()) {
+
+          <div
+            class="inline-error"
+            role="alert"
+          >
+            {{ createError() }}
+          </div>
+
+        }
+
+        <div class="composer-footer">
+
+          <span
+            id="new-comment-counter"
+            class="character-counter"
+            [class.limit-reached]="
+              newCommentLength() >= maxCommentLength
+            "
+          >
+            {{ newCommentLength() }} /
+            {{ maxCommentLength }} characters
+          </span>
+
+          <button
+            type="submit"
+            class="primary-button post-button"
+            [disabled]="!canCreateComment()"
+          >
+
+            @if (isCreating()) {
+
+              <span class="button-spinner"></span>
+
+              Posting...
+
+            } @else {
+
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m22 2-7 20-4-9-9-4Z"/>
+                <path d="M22 2 11 13"/>
+              </svg>
+
+              Post comment
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    }
+
+
+    <!-- ========================= -->
+    <!-- EMPTY STATE -->
+    <!-- ========================= -->
+
+    @if (comments().length === 0) {
+
+      <div class="comments-empty">
+
+        <div class="state-icon empty-icon">
+
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+                 8.5 8.5 0 0 1-7.6 4.7
+                 8.4 8.4 0 0 1-3.8-.9L3 21
+                 l1.9-5.7a8.4 8.4 0 0 1-.9-3.8
+                 8.5 8.5 0 0 1 4.7-7.6
+                 8.4 8.4 0 0 1 3.8-.9h.5
+                 a8.5 8.5 0 0 1 8 8z"
+            />
+          </svg>
+
+        </div>
+
+        <h3>No comments yet</h3>
+
+        <p>
+          Be the first to start a conversation
+          about this task.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- ========================= -->
+    <!-- COMMENTS LIST -->
+    <!-- ========================= -->
+
+    @else {
+
+      <div class="comments-list">
+
+        <div class="comments-list-header">
+
+          <h3>Conversation</h3>
+
+          <span>
+            {{ totalComments() }}
+            {{ totalComments() === 1 ? 'comment' : 'comments' }}
+          </span>
+
+        </div>
+
+        @for (comment of comments(); track comment.id) {
+
+          <article
+            class="comment-item"
+            [class.own-comment]="isOwnComment(comment)"
+            [class.editing-comment]="
+              editingCommentId() === comment.id
+            "
+          >
+
+            <!-- USER AVATAR -->
+
+            <div
+              class="comment-avatar"
+              [class.admin-avatar]="
+                getRoleClass(comment.userRole) === 'admin'
+              "
+              [class.manager-avatar]="
+                getRoleClass(comment.userRole) === 'manager'
+              "
+              [class.employee-avatar]="
+                getRoleClass(comment.userRole) === 'employee'
+              "
+            >
+              {{ getInitials(comment.userName) }}
+            </div>
+
+
+            <!-- COMMENT MAIN CONTENT -->
+
+            <div class="comment-main">
+
+              <div class="comment-header">
+
+                <div class="comment-author">
+
+                  <div class="comment-author-name">
+
+                    <strong>
+                      {{ comment.userName }}
+                    </strong>
+
+                    <span
+                      class="role-badge"
+                      [class.admin]="
+                        getRoleClass(comment.userRole) === 'admin'
+                      "
+                      [class.manager]="
+                        getRoleClass(comment.userRole) === 'manager'
+                      "
+                      [class.employee]="
+                        getRoleClass(comment.userRole) === 'employee'
+                      "
+                    >
+                      {{ comment.userRole }}
+                    </span>
+
+                    @if (isOwnComment(comment)) {
+
+                      <span class="you-badge">
+                        You
+                      </span>
+
+                    }
+
+                  </div>
+
+                  <div class="comment-meta">
+
+                    <time [attr.datetime]="comment.createdAt">
+
+                      {{
+                        comment.createdAt
+                          | date: 'MMM d, yyyy · h:mm a'
+                      }}
+
+                    </time>
+
+                    @if (comment.updatedAt) {
+
+                      <span class="meta-divider"></span>
+
+                      <span
+                        class="edited-label"
+                        [attr.title]="
+                          'Last edited: ' +
+                          (comment.updatedAt
+                            | date: 'MMM d, yyyy h:mm a')
+                        "
+                      >
+                        Edited
+                      </span>
+
+                    }
+
+                  </div>
+
+                </div>
+
+
+                <!-- COMMENT ACTIONS -->
+
+                @if (
+                  editingCommentId() !== comment.id &&
+                  (
+                    canEditComment(comment) ||
+                    canDeleteComment(comment)
+                  )
+                ) {
+
+                  <div class="comment-actions">
+
+                    @if (canEditComment(comment)) {
+
+                      <button
+                        type="button"
+                        class="comment-action edit-action"
+                        title="Edit comment"
+                        [attr.aria-label]="
+                          'Edit comment by ' + comment.userName
+                        "
+                        [disabled]="
+                          isBusy() ||
+                          editingCommentId() !== null ||
+                          selectedDeleteComment() !== null
+                        "
+                        (click)="startEdit(comment)"
+                      >
+
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="m16 3 5 5-12 12-6 1 1-6Z"
+                          />
+                          <path d="m13 6 5 5"/>
+                        </svg>
+
+                      </button>
+
+                    }
+
+                    @if (canDeleteComment(comment)) {
+
+                      <button
+                        type="button"
+                        class="comment-action delete-action"
+                        title="Delete comment"
+                        [attr.aria-label]="
+                          'Delete comment by ' + comment.userName
+                        "
+                        [disabled]="
+                          isBusy() ||
+                          editingCommentId() !== null ||
+                          selectedDeleteComment() !== null
+                        "
+                        (click)="openDeleteComment(comment)"
+                      >
+
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 6h18"/>
+                          <path d="M8 6V4h8v2"/>
+                          <path d="m5 6 1 15h12l1-15"/>
+                          <path d="M10 10v7"/>
+                          <path d="M14 10v7"/>
+                        </svg>
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+
+              <!-- ========================= -->
+              <!-- EDIT COMMENT FORM -->
+              <!-- ========================= -->
+
+              @if (editingCommentId() === comment.id) {
+
+                <form
+                  class="edit-comment-form"
+                  (ngSubmit)="saveEdit()"
+                >
+
+                  <label
+                    class="comment-label"
+                    [attr.for]="'edit-comment-' + comment.id"
+                  >
+                    Edit comment
+                  </label>
+
+                  <textarea
+                    class="comment-textarea edit-textarea"
+                    [id]="'edit-comment-' + comment.id"
+                    [name]="'editedContent-' + comment.id"
+                    rows="4"
+                    [maxlength]="maxCommentLength"
+                    [ngModel]="editedContent()"
+                    (ngModelChange)="updateEditedContent($event)"
+                    [disabled]="isUpdating()"
+                    [attr.aria-describedby]="
+                      'edit-counter-' + comment.id
+                    "
+                  ></textarea>
+
+                  @if (editError()) {
+
+                    <div
+                      class="inline-error"
+                      role="alert"
+                    >
+                      {{ editError() }}
+                    </div>
+
+                  }
+
+                  <div class="edit-footer">
+
+                    <span
+                      class="character-counter"
+                      [id]="'edit-counter-' + comment.id"
+                      [class.limit-reached]="
+                        editedCommentLength() >= maxCommentLength
+                      "
+                    >
+                      {{ editedCommentLength() }} /
+                      {{ maxCommentLength }} characters
+                    </span>
+
+                    <div class="edit-buttons">
+
+                      <button
+                        type="button"
+                        class="secondary-button"
+                        [disabled]="isUpdating()"
+                        (click)="cancelEdit()"
+                      >
+                        Cancel
+                      </button>
+
+                      <button
+                        type="submit"
+                        class="primary-button"
+                        [disabled]="!canSaveEdit()"
+                      >
+
+                        @if (isUpdating()) {
+
+                          <span class="button-spinner"></span>
+
+                          Saving...
+
+                        } @else {
+
+                          Save changes
+
+                        }
+
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </form>
+
+              }
+
+
+              <!-- DISPLAY COMMENT -->
+
+              @else {
+
+                <p class="comment-content">{{ comment.content }}</p>
+
+              }
+
+
+              <!-- ========================= -->
+              <!-- DELETE CONFIRMATION -->
+              <!-- ========================= -->
+
+              @if (selectedDeleteComment()?.id === comment.id) {
+
+                <div
+                  class="delete-confirmation"
+                  role="group"
+                  [attr.aria-labelledby]="
+                    'delete-title-' + comment.id
+                  "
+                >
+
+                  <div class="delete-confirmation-header">
+
+                    <div class="delete-warning-icon">
+
+                      <svg
+                        width="21"
+                        height="21"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M10.3 3.8 2.5 18
+                             a2 2 0 0 0 1.7 3h15.6
+                             a2 2 0 0 0 1.7-3L13.7 3.8
+                             a2 2 0 0 0-3.4 0Z"
+                        />
+                        <path d="M12 9v4"/>
+                        <path d="M12 17h.01"/>
+                      </svg>
+
+                    </div>
+
+                    <div>
+
+                      <h4 [id]="'delete-title-' + comment.id">
+                        Delete this comment?
+                      </h4>
+
+                      <p>
+                        This comment will be permanently deleted.
+                        This action cannot be undone.
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                  @if (deleteError()) {
+
+                    <div
+                      class="inline-error"
+                      role="alert"
+                    >
+                      {{ deleteError() }}
+                    </div>
+
+                  }
+
+                  <div class="delete-confirmation-actions">
+
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      [disabled]="isDeleting()"
+                      (click)="closeDeleteComment()"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      class="danger-button"
+                      [disabled]="
+                        isBusy() ||
+                        !canDeleteComment(comment)
+                      "
+                      (click)="deleteComment()"
+                    >
+
+                      @if (isDeleting()) {
+
+                        <span class="button-spinner"></span>
+
+                        Deleting...
+
+                      } @else {
+
+                        Delete comment
+
+                      }
+
+                    </button>
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+</section>

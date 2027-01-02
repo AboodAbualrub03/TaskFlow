@@ -1,1 +1,657 @@
-<p>tasks works!</p>
+<div class="tasks-page" [attr.inert]="modalOpen() ? '' : null">
+  <!-- Page Header -->
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">WORK MANAGEMENT</span>
+      <h1>Tasks</h1>
+      <p>Manage and track your workspace tasks.</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isLoading() || isStatisticsLoading() || modalOpen()"
+        (click)="refresh()"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M20 7v5h-5" />
+          <path d="M4 17v-5h5" />
+          <path d="M6 8a7 7 0 0 1 12-2l2 6" />
+          <path d="M18 16a7 7 0 0 1-12 2l-2-6" />
+        </svg>
+
+        Refresh
+      </button>
+
+      @if (canCreateTask) {
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="isLoading() || isStatisticsLoading() || modalOpen()"
+          (click)="openCreateTask()"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+
+          New task
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- Statistics -->
+
+  <div class="statistics-grid">
+    <article class="statistics-card">
+      <div class="statistics-icon purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="5" y="4" width="14" height="17" rx="2" />
+          <path d="M9 9h6M9 13h6M9 17h4" />
+        </svg>
+      </div>
+
+      <span>Total tasks</span>
+
+      <strong>
+        {{ isStatisticsLoading() ? '...' : (statistics()?.totalTasks ?? '—') }}
+      </strong>
+
+      <small>Workspace tasks</small>
+    </article>
+
+    <article class="statistics-card">
+      <div class="statistics-icon blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M3 12h4l3-7 4 14 3-7h4" />
+        </svg>
+      </div>
+
+      <span>In progress</span>
+
+      <strong>
+        {{ isStatisticsLoading() ? '...' : (statistics()?.inProgressTasks ?? '—') }}
+      </strong>
+
+      <small>Currently being worked on</small>
+    </article>
+
+    <article class="statistics-card">
+      <div class="statistics-icon green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8 12 3 3 5-6" />
+        </svg>
+      </div>
+
+      <span>Completed tasks</span>
+
+      <strong>
+        {{ isStatisticsLoading() ? '...' : (statistics()?.completedTasks ?? '—') }}
+      </strong>
+
+      <small>Successfully completed</small>
+    </article>
+
+    <article class="statistics-card">
+      <div class="statistics-icon red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v6l3 2" />
+        </svg>
+      </div>
+
+      <span>Overdue tasks</span>
+
+      <strong>
+        {{ isStatisticsLoading() ? '...' : (statistics()?.overdueTasks ?? '—') }}
+      </strong>
+
+      <small>Past their due date</small>
+    </article>
+  </div>
+
+  <!-- Statistics Error -->
+
+  @if (statisticsError() && !isStatisticsLoading()) {
+    <div class="statistics-error" role="alert">
+      <div>
+        <strong>Statistics unavailable</strong>
+        <p>{{ statisticsError() }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="modalOpen()"
+        (click)="getStatistics()"
+      >
+        Try again
+      </button>
+    </div>
+  }
+
+  <!-- Permissions Warning -->
+
+  @if (permissionsError() && !isPermissionsLoading()) {
+    <div class="permissions-warning" role="alert">
+      <div>
+        <strong> Project permissions unavailable </strong>
+
+        <p>{{ permissionsError() }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="modalOpen() || isLoading()"
+        (click)="getTasks()"
+      >
+        Try again
+      </button>
+    </div>
+  }
+
+  <!-- Tasks Panel -->
+
+  <section class="tasks-panel">
+    <div class="panel-header">
+      <div>
+        <h2>All tasks</h2>
+
+        <p>Explore and manage your workspace tasks.</p>
+      </div>
+
+      @if (pagination(); as page) {
+        <span class="count-label">
+          {{ page.totalCount }}
+
+          {{ page.totalCount === 1 ? 'task' : 'tasks' }}
+        </span>
+      }
+    </div>
+
+    <!-- Filters -->
+
+    <form class="filters-container" (ngSubmit)="search()">
+      <div class="search-input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m16 16 5 5" />
+        </svg>
+
+        <input
+          type="search"
+          name="search"
+          placeholder="Search tasks..."
+          aria-label="Search tasks"
+          [(ngModel)]="searchObj.search"
+          [disabled]="modalOpen()"
+        />
+      </div>
+
+      <!-- Status Filter -->
+
+      <select
+        name="status"
+        aria-label="Filter by status"
+        [(ngModel)]="searchObj.status"
+        [disabled]="modalOpen()"
+      >
+        <option [ngValue]="undefined">All statuses</option>
+
+        @for (status of statuses; track status.value) {
+          <option [ngValue]="status.value">
+            {{ status.label }}
+          </option>
+        }
+      </select>
+
+      <!-- Priority Filter -->
+
+      <select
+        name="priority"
+        aria-label="Filter by priority"
+        [(ngModel)]="searchObj.priority"
+        [disabled]="modalOpen()"
+      >
+        <option [ngValue]="undefined">All priorities</option>
+
+        @for (priority of priorities; track priority.value) {
+          <option [ngValue]="priority.value">
+            {{ priority.label }}
+          </option>
+        }
+      </select>
+
+      <!-- Assignment Filter -->
+
+      <select
+        name="isAssigned"
+        aria-label="Filter by assignment"
+        [(ngModel)]="searchObj.isAssigned"
+        [disabled]="modalOpen()"
+      >
+        <option [ngValue]="undefined">All assignments</option>
+
+        @for (option of assignmentOptions; track option.value) {
+          <option [ngValue]="option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+
+      <!-- Deadline Filter -->
+
+      <select
+        name="isOverdue"
+        aria-label="Filter by deadline"
+        [(ngModel)]="searchObj.isOverdue"
+        [disabled]="modalOpen()"
+      >
+        <option [ngValue]="undefined">All deadlines</option>
+
+        @for (option of deadlineOptions; track option.value) {
+          <option [ngValue]="option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+
+      <!-- Sorting -->
+
+      <select
+        name="sortBy"
+        aria-label="Sort tasks by"
+        [(ngModel)]="searchObj.sortBy"
+        [disabled]="modalOpen()"
+      >
+        @for (option of sortOptions; track option.value) {
+          <option [ngValue]="option.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+
+      <button
+        type="button"
+        class="sort-button"
+        [disabled]="isLoading() || modalOpen()"
+        [attr.aria-label]="
+          searchObj.sortDescending ? 'Change to ascending order' : 'Change to descending order'
+        "
+        [title]="searchObj.sortDescending ? 'Descending' : 'Ascending'"
+        (click)="toggleSortDirection()"
+      >
+        @if (searchObj.sortDescending) {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 4v16M7 15l5 5 5-5" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 20V4M7 9l5-5 5 5" />
+          </svg>
+        }
+      </button>
+
+      <!-- Search Button -->
+
+      <button type="submit" class="primary-button" [disabled]="isLoading() || modalOpen()">
+        Search
+      </button>
+
+      <!-- Reset Button -->
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isLoading() || modalOpen()"
+        (click)="resetFilters()"
+      >
+        Reset
+      </button>
+    </form>
+
+    <!-- Loading State -->
+
+    @if (isLoading()) {
+      <div class="loading-state" role="status">
+        <div class="spinner"></div>
+
+        <h3>Loading tasks...</h3>
+
+        <p>Please wait while we retrieve your tasks.</p>
+      </div>
+    } @else if (errorMessage()) {
+      <!-- Error State -->
+
+      <div class="error-state" role="alert">
+        <div class="state-icon error">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v6M12 16h.01" />
+          </svg>
+        </div>
+
+        <h3>Unable to load tasks</h3>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button type="button" class="primary-button" [disabled]="modalOpen()" (click)="getTasks()">
+          Try again
+        </button>
+      </div>
+    } @else if (tasks().length === 0) {
+      <!-- Empty State -->
+
+      <div class="empty-state">
+        <div class="state-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+            <path d="M9 9h6M9 13h6M9 17h4" />
+          </svg>
+        </div>
+
+        <h3>No tasks found</h3>
+
+        <p>There are no tasks matching your current filters.</p>
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="modalOpen()"
+          (click)="resetFilters()"
+        >
+          Reset filters
+        </button>
+      </div>
+    } @else {
+      <!-- Tasks Table -->
+
+      <div class="table-container" [class.actions-open]="openedActionsTaskId() !== null">
+        <table class="tasks-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+
+              <th>Project</th>
+
+              <th>Status</th>
+
+              <th>Priority</th>
+
+              <th>Assigned to</th>
+
+              <th>Due date</th>
+
+              <th>Created date</th>
+
+              <th class="actions-column">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (task of tasks(); track task.id) {
+              <tr [class.actions-active]="openedActionsTaskId() === task.id">
+                <!-- Task Information -->
+
+                <td>
+                  <div class="task-info">
+                    <div class="task-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <rect x="5" y="4" width="14" height="17" rx="2" />
+                        <path d="M9 9h6M9 13h6M9 17h4" />
+                      </svg>
+                    </div>
+
+                    <div class="task-text">
+                      <span class="task-title">
+                        {{ task.title }}
+                      </span>
+
+                      <small class="task-id"> TASK #{{ task.id }} </small>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Project -->
+
+                <td>
+                  <div class="project-name">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                      <path d="M3 6h7l2 2h9v12H3z" />
+                    </svg>
+
+                    <span>
+                      {{ task.projectName }}
+                    </span>
+                  </div>
+                </td>
+
+                <!-- Status -->
+
+                <td>
+                  <span [class]="'status-badge ' + getStatusClass(task.status)">
+                    <span class="status-dot"></span>
+
+                    {{ getStatusLabel(task.status) }}
+                  </span>
+                </td>
+
+                <!-- Priority -->
+
+                <td>
+                  <span [class]="'priority-badge ' + getPriorityClass(task.priority)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                      <path d="M5 21V4" />
+                      <path d="M5 5h14l-3 4 3 4H5" />
+                    </svg>
+
+                    {{ task.priority }}
+                  </span>
+                </td>
+
+                <!-- Assigned User -->
+
+                <td>
+                  @if (task.assignedToUserId !== null) {
+                    <div class="assigned-user">
+                      <div class="user-avatar">
+                        {{ getInitials(task.assignedToUserName) || '?' }}
+                      </div>
+
+                      <span>
+                        {{ task.assignedToUserName || 'Unknown user' }}
+                      </span>
+                    </div>
+                  } @else {
+                    <span class="unassigned-label"> Unassigned </span>
+                  }
+                </td>
+
+                <!-- Due Date -->
+
+                <td>
+                  @if (task.dueDate; as dueDate) {
+                    <div class="due-date" [class.overdue]="isOverdue(task)">
+                      <span>
+                        {{ dueDate | date: 'MMM d, y' }}
+                      </span>
+
+                      @if (isOverdue(task)) {
+                        <small>Overdue</small>
+                      }
+                    </div>
+                  } @else {
+                    <span class="muted-text"> No deadline </span>
+                  }
+                </td>
+
+                <!-- Created Date -->
+
+                <td>
+                  <span class="created-date">
+                    {{ task.createdAt | date: 'MMM d, y' }}
+                  </span>
+                </td>
+
+                <!-- Task Actions -->
+
+                <td class="actions-column">
+                  <app-task-actions
+                    [task]="task"
+                    [isOpen]="openedActionsTaskId() === task.id"
+                    [disabled]="
+                      isLoading() || isStatisticsLoading() || isPermissionsLoading() || modalOpen()
+                    "
+                    [canEdit]="canEditTask(task)"
+                    [canAssign]="canAssignTask(task)"
+                    [canUpdateStatus]="canUpdateTaskStatus(task)"
+                    [canDelete]="canDeleteTask(task)"
+                    (toggleRequested)="toggleActions($event)"
+                    (closed)="closeActions()"
+                    (viewRequested)="openViewTask($event)"
+                    (editRequested)="openEditTask($event)"
+                    (assignRequested)="openAssignTask($event)"
+                    (updateStatusRequested)="openUpdateStatus($event)"
+                    (deleteRequested)="openDeleteTask($event)"
+                  >
+                  </app-task-actions>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- Pagination -->
+
+    @if (pagination(); as page) {
+      @if (!isLoading() && !errorMessage()) {
+        <footer class="pagination-footer">
+          <div class="pagination-info">
+            Showing {{ getFirstItem() }}–{{ getLastItem() }}
+
+            of {{ page.totalCount }} tasks
+          </div>
+
+          <div class="pagination-controls">
+            <!-- Page Size -->
+
+            <div class="page-size">
+              <label for="tasksPageSize"> Per page </label>
+
+              <select
+                id="tasksPageSize"
+                [ngModel]="searchObj.pageSize"
+                [disabled]="modalOpen()"
+                (ngModelChange)="changePageSize($event)"
+              >
+                @for (size of pageSizes; track size) {
+                  <option [ngValue]="size">
+                    {{ size }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <!-- Previous Page -->
+
+            <button
+              type="button"
+              class="pagination-button"
+              aria-label="Previous page"
+              [disabled]="!page.hasPreviousPage || modalOpen()"
+              (click)="previousPage()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="m15 6-6 6 6 6" />
+              </svg>
+            </button>
+
+            <!-- Page Indicator -->
+
+            <span class="page-indicator">
+              {{ page.totalCount === 0 ? 0 : page.pageNumber }}
+
+              /
+
+              {{ page.totalPages }}
+            </span>
+
+            <!-- Next Page -->
+
+            <button
+              type="button"
+              class="pagination-button"
+              aria-label="Next page"
+              [disabled]="!page.hasNextPage || modalOpen()"
+              (click)="nextPage()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </footer>
+      }
+    }
+  </section>
+</div>
+
+<!-- Create Task Modal -->
+
+@if (isCreateTaskOpen() && canCreateTask) {
+  <app-create-task (closed)="closeCreateTask()" (taskCreated)="onTaskCreated($event)">
+  </app-create-task>
+}
+
+
+
+ 
+
+
+<!-- Edit Task Modal -->
+
+@if (selectedEditTask(); as task) {
+  <app-edit-task [task]="task" (closed)="closeEditTask()" (taskUpdated)="onTaskUpdated()">
+  </app-edit-task>
+}
+
+<!-- Assign / Reassign Task Modal -->
+
+@if (selectedAssignTask(); as task) {
+  <app-assign-task [task]="task" (closed)="closeAssignTask()" (taskAssigned)="onTaskAssigned()">
+  </app-assign-task>
+}
+
+<!-- Update Task Status Modal -->
+
+@if (selectedStatusTask(); as task) {
+  <app-update-task-status
+    [task]="task"
+    (closed)="closeUpdateStatus()"
+    (statusUpdated)="onTaskStatusUpdated()"
+  >
+  </app-update-task-status>
+}
+
+<!-- Delete Task Modal -->
+
+@if (selectedDeleteTask(); as task) {
+  <app-delete-task
+    [task]="task"
+    (closed)="closeDeleteTask()"
+    (taskDeleted)="onTaskDeleted()"
+  >
+  </app-delete-task>
+}

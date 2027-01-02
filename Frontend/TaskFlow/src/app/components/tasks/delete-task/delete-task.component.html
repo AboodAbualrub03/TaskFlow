@@ -1,0 +1,371 @@
+<div
+  class="modal-backdrop"
+  (click)="close()"
+  (keydown.escape)="close()"
+>
+  <section
+    class="delete-task-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-task-title"
+    (click)="$event.stopPropagation()"
+  >
+
+    <!-- Modal Header -->
+    <header class="modal-header">
+
+      <div class="header-content">
+
+        <div class="header-icon">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 6h18"/>
+            <path d="M8 6V4h8v2"/>
+            <path d="M19 6l-1 14H6L5 6"/>
+            <path d="M10 10v6"/>
+            <path d="M14 10v6"/>
+          </svg>
+        </div>
+
+        <div>
+          <h2 id="delete-task-title">
+            Delete task
+          </h2>
+
+          <p>Permanently remove this task.</p>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="close-button"
+        aria-label="Close delete task window"
+        [disabled]="isDeleting()"
+        (click)="close()"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
+          <path d="m6 6 12 12"/>
+          <path d="M18 6 6 18"/>
+        </svg>
+      </button>
+
+    </header>
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+
+      <!-- Error Alert -->
+      @if (errorMessage()) {
+        <div class="error-alert" role="alert">
+
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v5"/>
+            <path d="M12 16h.01"/>
+          </svg>
+
+          <div>
+            <strong>Unable to delete task</strong>
+            <p>{{ errorMessage() }}</p>
+          </div>
+
+        </div>
+      }
+
+      <!-- Confirmation Message -->
+      <div class="confirmation-section">
+
+        <h3>Are you sure you want to delete this task?</h3>
+
+        <p>
+          Please review the task information below
+          before confirming this action.
+        </p>
+
+      </div>
+
+      <!-- Task Information -->
+      <div class="task-summary">
+
+        <div class="task-summary-header">
+
+          <div class="task-icon">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect
+                x="5"
+                y="3"
+                width="14"
+                height="18"
+                rx="2"
+              />
+              <path d="M9 8h6"/>
+              <path d="M9 12h6"/>
+              <path d="M9 16h4"/>
+            </svg>
+          </div>
+
+          <div class="task-heading">
+
+            <span class="task-id">
+              TASK #{{ task().id }}
+            </span>
+
+            <strong>{{ task().title }}</strong>
+
+            <p>{{ task().projectName }}</p>
+
+          </div>
+
+        </div>
+
+        <div class="task-information">
+
+          <!-- Status -->
+          <div class="information-item">
+
+            <span class="information-label">
+              Status
+            </span>
+
+            <span
+              [class]="'status-badge ' +
+                getStatusClass(task().status)"
+            >
+              <span class="status-dot"></span>
+
+              {{ getStatusLabel(task().status) }}
+            </span>
+
+          </div>
+
+          <!-- Priority -->
+          <div class="information-item">
+
+            <span class="information-label">
+              Priority
+            </span>
+
+            <span
+              [class]="'priority-badge ' +
+                getPriorityClass(task().priority)"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 22V3"/>
+                <path d="M4 4h15l-4 5 4 5H4"/>
+              </svg>
+
+              {{ task().priority }}
+            </span>
+
+          </div>
+
+          <!-- Assigned User -->
+          <div class="information-item">
+
+            <span class="information-label">
+              Assigned to
+            </span>
+
+            <strong>
+              {{ task().assignedToUserName || 'Unassigned' }}
+            </strong>
+
+          </div>
+
+          <!-- Created By -->
+          <div class="information-item">
+
+            <span class="information-label">
+              Created by
+            </span>
+
+            <strong>
+              {{ task().createdByUserName }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Delete Warning -->
+      <div class="warning-alert">
+
+        <div class="warning-icon">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M10.3 4.5 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/>
+            <path d="M12 9v4"/>
+            <path d="M12 17h.01"/>
+          </svg>
+        </div>
+
+        <div class="warning-content">
+
+          <strong>This action cannot be undone.</strong>
+
+          <p>
+            Deleting this task will permanently remove
+            its associated information, including:
+          </p>
+
+          <ul class="warning-list">
+            <li>Task information and assignment.</li>
+            <li>All associated task comments.</li>
+            <li>All associated task attachments.</li>
+          </ul>
+
+        </div>
+
+      </div>
+
+      <!-- Information Alert -->
+      <div class="information-alert">
+
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 11v5"/>
+          <path d="M12 8h.01"/>
+        </svg>
+
+        <div>
+
+          <strong>Project information</strong>
+
+          <p>
+            Deleting this task will not delete its
+            associated project or project members.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Modal Footer -->
+    <footer class="modal-footer">
+
+      <span class="footer-note">
+        Permanent action
+      </span>
+
+      <div class="footer-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isDeleting()"
+          (click)="close()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="danger-button"
+          [disabled]="isDeleting()"
+          [attr.aria-busy]="isDeleting()"
+          (click)="deleteTask()"
+        >
+
+          @if (isDeleting()) {
+
+            <span
+              class="button-spinner"
+              aria-hidden="true"
+            ></span>
+
+            Deleting...
+
+          } @else {
+
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 6h18"/>
+              <path d="M8 6V4h8v2"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+              <path d="M10 10v6"/>
+              <path d="M14 10v6"/>
+            </svg>
+
+            Delete task
+
+          }
+
+        </button>
+
+      </div>
+
+    </footer>
+
+  </section>
+</div>

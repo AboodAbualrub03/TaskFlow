@@ -1,0 +1,893 @@
+<div class="task-details-page" [attr.inert]="modalOpen() ? '' : null">
+  <!-- Page Navigation -->
+
+  <div class="page-navigation">
+    <button type="button" class="back-button" [disabled]="modalOpen()" (click)="backToTasks()">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m12 19-7-7 7-7" />
+        <path d="M5 12h14" />
+      </svg>
+
+      Back to tasks
+    </button>
+
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="isLoading() || modalOpen() || taskId() === null"
+      (click)="refresh()"
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        [class.spinning]="isLoading()"
+      >
+        <path d="M20 11a8 8 0 1 0-2 6" />
+        <path d="M20 4v7h-7" />
+      </svg>
+
+      Refresh
+    </button>
+  </div>
+
+  <!-- Loading State -->
+
+  @if (isLoading()) {
+    <div class="state-container" role="status">
+      <div class="loading-spinner"></div>
+
+      <h3>Loading task details</h3>
+
+      <p>Please wait while we retrieve the task information.</p>
+    </div>
+  }
+
+  <!-- Error State -->
+
+  @else if (errorMessage()) {
+    <div class="state-container error-state" role="alert">
+      <div class="state-icon error-icon">
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v4" />
+          <path d="M12 16h.01" />
+        </svg>
+      </div>
+
+      <h3>Unable to load task</h3>
+
+      <p>{{ errorMessage() }}</p>
+
+      <div class="state-actions">
+        <button type="button" class="secondary-button" (click)="backToTasks()">
+          Back to tasks
+        </button>
+
+        @if (taskId() !== null) {
+          <button type="button" class="primary-button" (click)="refresh()">Try again</button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Task Details -->
+
+  @else if (task(); as currentTask) {
+    <!-- Task Header -->
+
+    <section class="task-header">
+      <div class="task-header-main">
+        <div class="task-header-icon">
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="5" y="3" width="14" height="18" rx="2" />
+            <path d="M9 8h6" />
+            <path d="M9 12h6" />
+            <path d="M9 16h4" />
+          </svg>
+        </div>
+
+        <div class="task-heading">
+          <div class="task-reference">
+            <span>TASK #{{ currentTask.id }}</span>
+
+            <span class="reference-separator"></span>
+
+            <span>WORK MANAGEMENT</span>
+          </div>
+
+          <h1>{{ currentTask.title }}</h1>
+
+          <a class="project-link" [routerLink]="['/projects', currentTask.projectId]">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" />
+            </svg>
+
+            {{ currentTask.projectName }}
+
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+
+          <div class="task-badges">
+            <span [class]="'status-badge ' + getStatusClass(currentTask.status)">
+              <span class="status-dot"></span>
+
+              {{ getStatusLabel(currentTask.status) }}
+            </span>
+
+            <span [class]="'priority-badge ' + getPriorityClass(currentTask.priority)">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 21V4" />
+                <path d="M5 4h14l-3 5 3 5H5" />
+              </svg>
+
+              {{ currentTask.priority }} Priority
+            </span>
+
+            @if (isOverdue(currentTask)) {
+              <span class="overdue-badge">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+
+                Overdue
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Management Actions -->
+
+      @if (hasManagementActions()) {
+        <div class="task-header-actions">
+          <app-task-actions
+            [task]="currentTask"
+            [isOpen]="isActionsOpen()"
+            [disabled]="isLoading() || isPermissionsLoading() || modalOpen()"
+            [canView]="false"
+            [canEdit]="canEditTask()"
+            [canAssign]="canAssignTask()"
+            [canUpdateStatus]="canUpdateTaskStatus()"
+            [canDelete]="canDeleteTask()"
+            (toggleRequested)="toggleActions($event)"
+            (closed)="closeActions()"
+            (editRequested)="openEditTask($event)"
+            (assignRequested)="openAssignTask($event)"
+            (updateStatusRequested)="openUpdateStatus($event)"
+            (deleteRequested)="openDeleteTask($event)"
+          >
+          </app-task-actions>
+        </div>
+      }
+    </section>
+
+    <!-- Permissions Warning -->
+
+    @if (permissionsError() && !isPermissionsLoading()) {
+      <div class="permissions-warning" role="alert">
+        <div class="warning-content">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3 2 21h20L12 3z" />
+            <path d="M12 9v5" />
+            <path d="M12 17h.01" />
+          </svg>
+
+          <div>
+            <strong>Project permissions unavailable</strong>
+
+            <p>{{ permissionsError() }}</p>
+          </div>
+        </div>
+
+        <button type="button" class="secondary-button" (click)="refresh()">Try again</button>
+      </div>
+    }
+
+    <!-- Information Cards -->
+
+    <section class="information-grid">
+      <!-- Assigned User -->
+
+      <article class="information-card">
+        <div class="information-icon assignment-icon">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+          </svg>
+        </div>
+
+        <span class="information-label">Assigned to</span>
+
+        @if (currentTask.assignedToUserId !== null) {
+          <div class="assigned-user">
+            <span class="user-avatar">
+              {{ getInitials(currentTask.assignedToUserName) }}
+            </span>
+
+            <strong class="information-value">
+              {{ currentTask.assignedToUserName || 'Unknown user' }}
+            </strong>
+          </div>
+
+          <span class="information-caption"> Responsible team member </span>
+        } @else {
+          <strong class="information-value unassigned-value"> Unassigned </strong>
+
+          <span class="information-caption"> No team member assigned </span>
+        }
+      </article>
+
+      <!-- Due Date -->
+
+      <article class="information-card">
+        <div class="information-icon deadline-icon">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M7 3v4" />
+            <path d="M17 3v4" />
+            <path d="M3 10h18" />
+          </svg>
+        </div>
+
+        <span class="information-label">Due date</span>
+
+        <strong class="information-value" [class.overdue-text]="isOverdue(currentTask)">
+          @if (currentTask.dueDate) {
+            {{ currentTask.dueDate | date: 'MMM d, y' }}
+          } @else {
+            No deadline
+          }
+        </strong>
+
+        <span class="information-caption">
+          @if (!currentTask.dueDate) {
+            No due date specified
+          } @else if (currentTask.status === 'Completed') {
+            Task completed
+          } @else if (isOverdue(currentTask)) {
+            <span class="overdue-text"> Deadline has passed </span>
+          } @else {
+            {{ getRemainingDays(currentTask) }} day(s) remaining
+          }
+        </span>
+      </article>
+
+      <!-- Project -->
+
+      <article class="information-card">
+        <div class="information-icon project-icon">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z" />
+          </svg>
+        </div>
+
+        <span class="information-label">Project</span>
+
+        <a
+          class="information-value information-link"
+          [routerLink]="['/projects', currentTask.projectId]"
+        >
+          {{ currentTask.projectName }}
+        </a>
+
+        <span class="information-caption"> PROJECT #{{ currentTask.projectId }} </span>
+      </article>
+
+      <!-- Created Date -->
+
+      <article class="information-card">
+        <div class="information-icon created-icon">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
+
+        <span class="information-label">Created date</span>
+
+        <strong class="information-value">
+          {{ currentTask.createdAt | date: 'MMM d, y' }}
+        </strong>
+
+        <span class="information-caption"> By {{ currentTask.createdByUserName }} </span>
+      </article>
+    </section>
+
+    <!-- Workspace Panel -->
+
+    <section class="workspace-panel">
+      <!-- Tabs -->
+
+      <div class="workspace-tabs" role="group" aria-label="Task details sections">
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="activeTab() === 'overview'"
+          [attr.aria-pressed]="activeTab() === 'overview'"
+          (click)="setActiveTab('overview')"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+
+          Overview
+        </button>
+
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="activeTab() === 'comments'"
+          [attr.aria-pressed]="activeTab() === 'comments'"
+          (click)="setActiveTab('comments')"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"
+            />
+          </svg>
+
+          Comments
+        </button>
+
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="activeTab() === 'attachments'"
+          [attr.aria-pressed]="activeTab() === 'attachments'"
+          (click)="setActiveTab('attachments')"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="m21 11.5-9.2 9.2a6 6 0 0 1-8.5-8.5l10-10a4 4 0 0 1 5.7 5.7l-10 10a2 2 0 0 1-2.8-2.8l9.2-9.2"
+            />
+          </svg>
+
+          Attachments
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+
+      <div class="workspace-content">
+        @switch (activeTab()) {
+          <!-- Overview Tab -->
+
+          @case ('overview') {
+            <div class="overview-grid">
+              <!-- Main Column -->
+
+              <div class="overview-main">
+                <!-- Description -->
+
+                <section class="content-card">
+                  <div class="section-heading">
+                    <h2>Task description</h2>
+
+                    <p>Details and requirements for this task.</p>
+                  </div>
+
+                  @if (currentTask.description?.trim()) {
+                    <p class="task-description">
+                      {{ currentTask.description }}
+                    </p>
+                  } @else {
+                    <div class="empty-description">
+                      <p>No description has been provided.</p>
+                    </div>
+                  }
+                </section>
+
+                <!-- Task Timeline -->
+
+                <section class="content-card">
+                  <div class="section-heading">
+                    <h2>Task timeline</h2>
+
+                    <p>Important dates throughout the task lifecycle.</p>
+                  </div>
+
+                  <div class="timeline">
+                    <!-- Created -->
+
+                    <div class="timeline-item">
+                      <div class="timeline-icon timeline-created">
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 8v8" />
+                          <path d="M8 12h8" />
+                        </svg>
+                      </div>
+
+                      <div class="timeline-content">
+                        <h3>Task created</h3>
+
+                        <p>Created by {{ currentTask.createdByUserName }}</p>
+
+                        <span class="timeline-date">
+                          {{ currentTask.createdAt | date: 'MMM d, y · h:mm a' }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Updated -->
+
+                    <div class="timeline-item">
+                      <div
+                        class="timeline-icon timeline-updated"
+                        [class.timeline-pending]="!currentTask.updatedAt"
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m15 5 4 4" />
+                          <path d="m4 20 4-1 12-12-3-3L5 16l-1 4z" />
+                        </svg>
+                      </div>
+
+                      <div class="timeline-content">
+                        <h3>Last updated</h3>
+
+                        @if (currentTask.updatedAt) {
+                          <p>Task information was updated.</p>
+
+                          <span class="timeline-date">
+                            {{ currentTask.updatedAt | date: 'MMM d, y · h:mm a' }}
+                          </span>
+                        } @else {
+                          <p>No updates recorded yet.</p>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Completed -->
+
+                    <div class="timeline-item">
+                      <div
+                        class="timeline-icon timeline-completed"
+                        [class.timeline-pending]="!currentTask.completedAt"
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="m8 12 3 3 5-6" />
+                        </svg>
+                      </div>
+
+                      <div class="timeline-content">
+                        <h3>Task completed</h3>
+
+                        @if (currentTask.completedAt) {
+                          <p>The task was marked as completed.</p>
+
+                          <span class="timeline-date">
+                            {{ currentTask.completedAt | date: 'MMM d, y · h:mm a' }}
+                          </span>
+                        } @else {
+                          <p>The task is not completed yet.</p>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Sidebar Column -->
+
+              <aside class="overview-sidebar">
+                <!-- Task Information -->
+
+                <section class="content-card">
+                  <div class="section-heading">
+                    <h2>Task information</h2>
+
+                    <p>General task properties.</p>
+                  </div>
+
+                  <div class="details-list">
+                    <div class="detail-row">
+                      <span>Task ID</span>
+
+                      <strong>#{{ currentTask.id }}</strong>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Status</span>
+
+                      <span [class]="'status-badge ' + getStatusClass(currentTask.status)">
+                        <span class="status-dot"></span>
+
+                        {{ getStatusLabel(currentTask.status) }}
+                      </span>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Priority</span>
+
+                      <span [class]="'priority-badge ' + getPriorityClass(currentTask.priority)">
+                        {{ currentTask.priority }}
+                      </span>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Assigned to</span>
+
+                      <strong>
+                        {{ currentTask.assignedToUserName || 'Unassigned' }}
+                      </strong>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Created by</span>
+
+                      <strong>
+                        {{ currentTask.createdByUserName }}
+                      </strong>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Project</span>
+
+                      <a [routerLink]="['/projects', currentTask.projectId]" class="detail-link">
+                        {{ currentTask.projectName }}
+                      </a>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Due date</span>
+
+                      <strong [class.overdue-text]="isOverdue(currentTask)">
+                        @if (currentTask.dueDate) {
+                          {{ currentTask.dueDate | date: 'MMM d, y · h:mm a' }}
+                        } @else {
+                          No deadline
+                        }
+                      </strong>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Completed at</span>
+
+                      <strong>
+                        @if (currentTask.completedAt) {
+                          {{ currentTask.completedAt | date: 'MMM d, y · h:mm a' }}
+                        } @else {
+                          Not completed
+                        }
+                      </strong>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Workflow -->
+
+                <section class="content-card">
+                  <div class="section-heading">
+                    <h2>Task workflow</h2>
+
+                    <p>Current stage of the task.</p>
+                  </div>
+
+                  <div class="workflow-list">
+                    <div class="workflow-item" [class.current]="currentTask.status === 'Todo'">
+                      <span class="workflow-number">1</span>
+
+                      <div class="workflow-text">
+                        <strong>To Do</strong>
+
+                        <span>Ready to start</span>
+                      </div>
+
+                      @if (currentTask.status === 'Todo') {
+                        <span class="current-label">Current</span>
+                      }
+                    </div>
+
+                    <div
+                      class="workflow-item"
+                      [class.current]="currentTask.status === 'InProgress'"
+                    >
+                      <span class="workflow-number">2</span>
+
+                      <div class="workflow-text">
+                        <strong>In Progress</strong>
+
+                        <span>Work in progress</span>
+                      </div>
+
+                      @if (currentTask.status === 'InProgress') {
+                        <span class="current-label">Current</span>
+                      }
+                    </div>
+
+                    <div class="workflow-item" [class.current]="currentTask.status === 'InReview'">
+                      <span class="workflow-number">3</span>
+
+                      <div class="workflow-text">
+                        <strong>In Review</strong>
+
+                        <span>Awaiting approval</span>
+                      </div>
+
+                      @if (currentTask.status === 'InReview') {
+                        <span class="current-label">Current</span>
+                      }
+                    </div>
+
+                    <div class="workflow-item" [class.current]="currentTask.status === 'Completed'">
+                      <span class="workflow-number">4</span>
+
+                      <div class="workflow-text">
+                        <strong>Completed</strong>
+
+                        <span>Task approved</span>
+                      </div>
+
+                      @if (currentTask.status === 'Completed') {
+                        <span class="current-label">Current</span>
+                      }
+                    </div>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          }
+
+          <!-- Comments Tab -->
+
+          @case ('comments') {
+            <app-task-comments
+              [taskId]="currentTask.id"
+              [canManageComments]="canManageTask()"
+            ></app-task-comments>
+          }
+
+          <!-- Attachments Tab -->
+
+          @case ('attachments') {
+            <div class="placeholder-container">
+              <div class="placeholder-icon">
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="m21 11.5-9.2 9.2a6 6 0 0 1-8.5-8.5l10-10a4 4 0 0 1 5.7 5.7l-10 10a2 2 0 0 1-2.8-2.8l9.2-9.2"
+                  />
+                </svg>
+              </div>
+
+              <h3>Task attachments</h3>
+
+              <p>Upload, manage, and download files associated with this task.</p>
+
+              <span class="coming-soon-label"> Coming soon </span>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Fallback State -->
+
+  @else {
+    <div class="state-container">
+      <h3>Task unavailable</h3>
+
+      <p>No task information is available.</p>
+
+      <button type="button" class="secondary-button" (click)="backToTasks()">Back to tasks</button>
+    </div>
+  }
+</div>
+
+<!-- Edit Task Modal -->
+
+@if (selectedEditTask(); as editTask) {
+  <app-edit-task [task]="editTask" (closed)="closeEditTask()" (taskUpdated)="onTaskUpdated()">
+  </app-edit-task>
+}
+
+<!-- Assign Task Modal -->
+
+@if (selectedAssignTask(); as assignTask) {
+  <app-assign-task
+    [task]="assignTask"
+    (closed)="closeAssignTask()"
+    (taskAssigned)="onTaskAssigned()"
+  >
+  </app-assign-task>
+}
+
+<!-- Update Task Status Modal -->
+
+@if (selectedStatusTask(); as statusTask) {
+  <app-update-task-status
+    [task]="statusTask"
+    (closed)="closeUpdateStatus()"
+    (statusUpdated)="onTaskStatusUpdated()"
+  >
+  </app-update-task-status>
+}
+
+<!-- Delete Task Modal -->
+
+@if (selectedDeleteTask(); as deleteTask) {
+  <app-delete-task [task]="deleteTask" (closed)="closeDeleteTask()" (taskDeleted)="onTaskDeleted()">
+  </app-delete-task>
+}
